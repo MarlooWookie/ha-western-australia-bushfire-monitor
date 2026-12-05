@@ -36,6 +36,7 @@ class Config:
     retention_days: int = 365
     retain_raw: bool = True
     export_daily: bool = False
+    mqtt_mode: str = "auto"
     mqtt_host: str = "core-mosquitto"
     mqtt_port: int = 1883
     mqtt_username: str = field(default="", repr=False)
@@ -54,6 +55,8 @@ class Config:
                     raise ValueError(f"{name} must be a list")
                 data[name] = tuple(data[name])
         cfg = cls(**data)
+        if cfg.mqtt_mode not in ("auto", "manual"):
+            raise ValueError("mqtt_mode must be auto or manual")
         for name, lower, upper in (("latitude", -90, 90), ("longitude", -180, 180)):
             value = getattr(cfg, name)
             if allow_unconfigured and cfg.latitude is None and cfg.longitude is None:

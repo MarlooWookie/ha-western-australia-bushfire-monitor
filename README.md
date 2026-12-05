@@ -2,7 +2,7 @@
 
 A local, open-source Home Assistant OS add-on (also called an app) for designated **Emergency WA** feeds, location-aware MQTT sensors and persistent research snapshots. Generic WA branding; usable for homes, venues and community organisations. The initial deployment is a theatre, but no theatre name, address or credentials are built in.
 
-**Version 0.2.0 — experimental.** ARM64 (`aarch64`, including Raspberry Pi 5) and AMD64 (`amd64`). Built and tested locally on both architectures; installation on a physical HAOS host remains an acceptance step. Nothing has been published externally.
+**Version 0.3.0 — experimental.** ARM64 (`aarch64`, including Raspberry Pi 5) and AMD64 (`amd64`). Built and tested locally on both architectures; installation on a physical HAOS host remains an acceptance step. Nothing has been published externally.
 
 This is supplementary monitoring. A zero count means no matching incidents were listed in a successfully parsed, fresh feed. It does not establish that a location is safe. Continue checking [Emergency WA](https://www.emergency.wa.gov.au/) and official instructions.
 
@@ -12,7 +12,7 @@ This is supplementary monitoring. A zero count means no matching incidents were 
 - A setup page with a **Use Home Assistant location** button and searchable multi-select lists for districts and local governments.
 - Separate MQTT readings for every selected area; configurable distance thresholds and incident types.
 - Distances to incident points and containment in listed bushfire warning polygons.
-- Home Assistant MQTT Discovery, availability, broker reconnects and Home Assistant birth-message handling.
+- Automatic MQTT connection through Home Assistant’s registered broker service; MQTT Discovery, availability and reconnects.
 - Persistent SQLite attempts, normalized snapshots and optionally compressed original responses; CSV export and consistent database backup.
 - Restart-safe polling, a five-minute minimum per feed, Retry-After handling and exponential backoff.
 - Offline fixtures, unit tests, real MQTT smoke tests, Docker build and CI that **does not publish images**.
@@ -23,7 +23,7 @@ For a local trial, copy the `wa_bushfire_monitor` folder to `/addons/wa_bushfire
 
 After you choose to publish the repository, users can add its Git URL through the add-on/app store’s **Repositories** menu. This version builds its image on the host; it has no placeholder registry dependency. See [installation and configuration](wa_bushfire_monitor/DOCS.md) and [publishing instructions](docs/PUBLISHING.md).
 
-Set MQTT credentials, start the add-on, then select **Open Web UI**. Copy Home Assistant’s saved location or paste a coordinate pair, search and tick your areas, and save. No restart is needed for site changes. Areas are not inferred from coordinates. The initial feed cooldown is five minutes; setup remains available during it.
+Start Mosquitto broker, then start this add-on and select **Open Web UI**. With default MQTT settings it connects automatically; no separate login is needed. If MQTT is not already configured in Home Assistant, accept its discovered integration under Settings → Devices & services. Copy Home Assistant’s saved location or paste a coordinate pair, search and tick your areas, and save. No restart is needed for site changes. Areas are not inferred from coordinates. The initial feed cooldown is five minutes; setup remains available during it.
 
 ## Data boundaries
 

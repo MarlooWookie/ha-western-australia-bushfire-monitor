@@ -14,8 +14,8 @@ python3 -m venv .venv
 ## Build
 
 ```sh
-docker build --platform linux/arm64 --build-arg BUILD_ARCH=aarch64 --build-arg BUILD_VERSION=0.2.0 -t wa-bushfire-monitor:test-arm64 wa_bushfire_monitor
-docker build --platform linux/amd64 --build-arg BUILD_ARCH=amd64 --build-arg BUILD_VERSION=0.2.0 -t wa-bushfire-monitor:test-amd64 wa_bushfire_monitor
+docker build --platform linux/arm64 --build-arg BUILD_ARCH=aarch64 --build-arg BUILD_VERSION=0.3.0 -t wa-bushfire-monitor:test-arm64 wa_bushfire_monitor
+docker build --platform linux/amd64 --build-arg BUILD_ARCH=amd64 --build-arg BUILD_VERSION=0.3.0 -t wa-bushfire-monitor:test-amd64 wa_bushfire_monitor
 docker run --rm --platform linux/arm64 wa-bushfire-monitor:test-arm64 python -m wa_bushfire_monitor --help
 docker run --rm --platform linux/amd64 wa-bushfire-monitor:test-amd64 python -m wa_bushfire_monitor --help
 ```
@@ -35,6 +35,25 @@ docker network rm wa-bushfire-monitor-test
 ```
 
 Repeat the test with the AMD64 image/platform if available. The test checks actual broker delivery, live per-area discovery, retained discovery cleanup after area/radius changes, Home Assistant birth handling, per-entity unknown availability, non-retained state, the real service entry point, graceful shutdown, persistent startup cooldown and unexpected-death Last Will. The service is stopped during its initial cooldown, so it makes no external feed requests. This is a broker-level test, not a full Home Assistant UI acceptance test.
+
+## Automatic MQTT service smoke test
+
+`tests/mqtt_auto_smoke.py` runs the actual monitor against a simulated Supervisor HTTP service and a real password-protected Mosquitto broker. It first returns an unavailable service, then waits for the production 60-second retry to discover it. No Emergency WA requests are made. The credentials in these commands are public test values only.
+
+From the repository root, with both images built:
+
+```sh
+mkdir -p /tmp/wa-bushfire-mqtt-test
+docker run --rm -v /tmp/wa-bushfire-mqtt-test:/test eclipse-mosquitto:2.0.22 mosquitto_passwd -b -c /test/passwords smoke synthetic-test-only
+docker network create wa-bushfire-auto-test
+docker run -d --rm --name wa-bushfire-auto-broker --network wa-bushfire-auto-test --network-alias broker -v /tmp/wa-bushfire-mqtt-test:/test:ro -v "$PWD/tests/mosquitto_auth.conf:/mosquitto/config/mosquitto.conf:ro" eclipse-mosquitto:2.0.22
+docker run --rm --platform linux/arm64 --network wa-bushfire-auto-test --network-alias supervisor -e PYTHONPATH=/app -v "$PWD/tests:/tests:ro" wa-bushfire-monitor:test-arm64 python /tests/mqtt_auto_smoke.py
+docker run --rm --platform linux/amd64 --network wa-bushfire-auto-test --network-alias supervisor -e PYTHONPATH=/app -v "$PWD/tests:/tests:ro" wa-bushfire-monitor:test-amd64 python /tests/mqtt_auto_smoke.py
+docker stop wa-bushfire-auto-broker
+docker network rm wa-bushfire-auto-test
+```
+
+Run the two architecture tests sequentially so each simulated Supervisor owns its network alias. Unit tests additionally cover changed service credentials after a disconnect, manual override precedence, TLS/protocol selection, malformed/oversized responses and secret redaction. Actual Supervisor registration/permissions still need a Home Assistant OS pilot.
 
 ## Offline feed inspection
 

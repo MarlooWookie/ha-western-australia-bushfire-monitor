@@ -49,28 +49,35 @@ configuration:
       need manual archiving.
   mqtt_host:
     name: MQTT broker host
-    description: Usually core-mosquitto for the Mosquitto add-on.
+    description: Leave core-mosquitto for automatic setup. A different host selects your manual connection settings.
   mqtt_port:
     name: MQTT broker port
     description: Usually 1883 internally, or 8883 with TLS.
   mqtt_username:
     name: MQTT username
+    description: Leave empty for automatic Mosquitto setup. An entered login takes precedence over automatic setup.
   mqtt_password:
     name: MQTT password
-    description: Stored only in local add-on options. Never include it in source or
-      issue reports.
+    description: Leave empty for automatic Mosquitto setup. Enter a password only for a manual connection. Never share it in issue reports.
   mqtt_tls:
     name: Use MQTT TLS
     description: Verify the broker certificate using the system trust store. Set the
       matching broker port.
+  mqtt_mode:
+    name: MQTT connection setup
+    description: Auto connects using Home Assistant's MQTT service when broker fields are left at their defaults. Existing custom settings take precedence. Choose manual for an external broker or an anonymous local broker. Save and restart after changing MQTT settings.
   discovery_prefix:
     name: Home Assistant discovery prefix
     description: Must match the Home Assistant MQTT integration. Usually homeassistant.
   fire_districts:
-    name: Fire weather districts
-    description: Choose districts using Open Web UI for searchable multi-select. That
-      page saves the active site settings.
+    name: Fire weather districts (manual entry)
+    description: For searchable choices, leave this field empty on first setup. Start
+      the add-on, return to its Info tab and select Open Web UI. There you can search
+      and tick districts, then save. This field does not display available districts
+      or selections saved in Open Web UI. Use Open Web UI for later area changes too.
   local_governments:
-    name: Local governments
-    description: Choose councils using Open Web UI for searchable multi-select. That
-      page saves the active site settings.
+    name: Local governments (manual entry)
+    description: For searchable choices, leave this field empty on first setup. Start
+      the add-on, return to its Info tab and select Open Web UI. There you can search
+      and tick councils, then save. This field does not display available councils
+      or selections saved in Open Web UI. Use Open Web UI for later area changes too.

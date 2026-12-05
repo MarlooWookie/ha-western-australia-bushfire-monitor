@@ -46,6 +46,7 @@ def make_server(
     allowed_peers=frozenset({"172.30.32.2"}),
     require_identity=True,
     location_reader=home_location,
+    connection_status=None,
 ):
     csrf = secrets.token_urlsafe(32)
 
@@ -93,6 +94,13 @@ def make_server(
                 self.send_json(200, site_values(settings.current()) | {"csrf": csrf})
             elif path == "/api/areas":
                 self.send_json(200, area_catalog(database, settings.current()))
+            elif path == "/api/connection":
+                self.send_json(
+                    200,
+                    connection_status()
+                    if connection_status
+                    else {"state": "unknown", "mode": "unknown", "message": "Connection status is not available."},
+                )
             elif path == "/api/home-location":
                 try:
                     self.send_json(200, location_reader())

@@ -1,6 +1,6 @@
 # Optional providers and future adapters
 
-Version 0.2.0 makes no requests to these providers and contains no unused API-key fields. Its five Emergency WA feeds function without a paid account.
+Version 0.3.0 makes no requests to these providers and contains no unused API-key fields. Its five Emergency WA feeds function without a paid account.
 
 ## Weather Chaser district and local FBI
 

@@ -15,7 +15,7 @@ import time
 from .collector import Collector
 from .config import FEEDS
 from .metrics import PERTH, derive
-from .mqtt import Publisher
+from .broker import ManagedPublisher
 from .parsers import parse
 from .storage import Store
 from .settings import Settings
@@ -36,12 +36,12 @@ def run(args):
             raise ValueError("A collector already uses this database") from None
         store = Store(args.database)
         store.startup(time.time())
-        publisher = Publisher(config, store)
+        publisher = ManagedPublisher(config, store)
         collector = Collector(config, store)
         stop = Event()
         for signum in (signal.SIGTERM, signal.SIGINT):
             signal.signal(signum, lambda *_: stop.set())
-        web = make_server(settings, args.database)
+        web = make_server(settings, args.database, connection_status=publisher.status)
         web_thread = Thread(target=web.serve_forever, daemon=True)
         web_thread.start()
         publisher.start()
@@ -56,6 +56,7 @@ def run(args):
                     publisher.config = config
                     publisher.resync.set()
                 changed = False
+                publisher.refresh()
                 for source in FEEDS:
                     if stop.is_set():
                         break
@@ -81,6 +82,7 @@ def run(args):
 
 def publish_status(config, store, publisher, database):
     state = derive(config, store, time.time())
+    state["mqtt_connection"] = publisher.status()
     path = Path(database).with_name("status.json")
     temp = path.with_suffix(".tmp")
     temp.write_text(json.dumps(state, indent=2, allow_nan=False))

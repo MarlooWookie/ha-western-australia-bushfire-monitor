@@ -11,6 +11,11 @@
 <main>
   <header><span class="eyebrow">WESTERN AUSTRALIA BUSHFIRE MONITOR</span><h1>Choose where to monitor</h1>
     <p>Set your location, then choose the fire districts and councils you want to follow.</p></header>
+  <section class="card" aria-labelledby="connection-heading">
+    <h2 id="connection-heading">Home Assistant connection</h2>
+    <p id="connection-status" role="status" aria-live="polite">Checking MQTT connection…</p>
+    <p class="help">With Mosquitto broker running, a new installation connects automatically—no login to enter. If sensors do not appear, go to Settings → Devices &amp; services and configure the discovered MQTT integration. Existing manual broker settings are kept.</p>
+  </section>
   <form id="settings">
     <fieldset id="form-fields" disabled>
     <section class="card">

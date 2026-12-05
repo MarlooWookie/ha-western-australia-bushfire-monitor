@@ -131,6 +131,7 @@ def server(settings, store):
         address=("127.0.0.1", 0),
         allowed_peers={"127.0.0.1"},
         location_reader=lambda: {"latitude": -31, "longitude": 116, "name": "Test home"},
+        connection_status=lambda: {"state": "connected", "mode": "auto", "message": "Connected automatically."},
     )
     thread = threading.Thread(target=srv.serve_forever, daemon=True)
     thread.start()
@@ -162,11 +163,15 @@ def test_http_read_save_and_csrf(server, settings):
     assert settings.current().districts == ("Swan Inland North", "Swan Coastal North")
     assert request(server, "POST", "/api/settings", data | {"latitude": 999}, headers)[0] == 400
     assert request(server, "GET", "/api/home-location", headers=headers)[0] == 200
+    status, body, _ = request(server, "GET", "/api/connection", headers=headers)
+    assert status == 200 and json.loads(body)["state"] == "connected"
+    assert b"DO-NOT-EXPOSE" not in body
 
 
 def test_http_requires_identity_and_allowlisted_path(server):
     assert request(server, "GET", "/api/settings")[0] == 403
     assert request(server, "GET", "/api/home-location")[0] == 403
+    assert request(server, "GET", "/api/connection")[0] == 403
     assert request(server, "GET", "/../../options.json")[0] == 404
     status, body, headers = request(server, "GET", "/")
     assert status == 200

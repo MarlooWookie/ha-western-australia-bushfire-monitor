@@ -74,11 +74,15 @@ def discovery(config):
 
 
 class Publisher:
-    def __init__(self, config, store):
+    def __init__(self, config, store, *, protocol="3.1.1"):
         self.config, self.store = config, store
         self.base = f"wa_bushfire/{config.instance_id}"
         self.connected, self.resync = Event(), Event()
-        self.client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"{config.instance_id}_collector")
+        self.client = mqtt.Client(
+            mqtt.CallbackAPIVersion.VERSION2,
+            client_id=f"{config.instance_id}_collector",
+            protocol=mqtt.MQTTv31 if protocol == "3.1" else mqtt.MQTTv311,
+        )
         self.client.max_queued_messages_set(200)
         self.client.reconnect_delay_set(min_delay=5, max_delay=120)
         if config.mqtt_username:

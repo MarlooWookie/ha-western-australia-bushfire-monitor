@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.0 — 2026-12-05
+
+- Added automatic MQTT setup through Home Assistant's registered broker service, with credentials held only in memory.
+- Added connection status and next-step guidance in Open Web UI.
+- Kept setup and collection running while MQTT is unavailable; retry service discovery every 60 seconds while disconnected.
+- Preserved existing custom broker settings and added explicit manual mode.
+- Added service-response validation, credential refresh and authenticated broker regression tests.
+
+## 0.2.1 — 2026-12-05
+
+- Labelled Configuration-tab area fields as manual entry and clarified the steps to open searchable selection.
+- Explained that Open Web UI selections are saved separately and do not appear in the Configuration-tab lists.
+- Documentation and labels only; monitoring and setup behaviour are unchanged.
+
 ## 0.2.0 — 2026-12-05
 
 - Added ingress setup page with Home Assistant location import and coordinate-pair paste.

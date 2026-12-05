@@ -27,5 +27,6 @@
   ],
   "local_governments": [
     "Shire of Mundaring"
-  ]
+  ],
+  "mqtt_mode": "auto"
 }

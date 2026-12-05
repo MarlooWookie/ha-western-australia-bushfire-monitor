@@ -88,3 +88,14 @@ async function load() {
   } catch (error) { status(error.message, true); }
 }
 load();
+
+async function updateConnection() {
+  try {
+    const connection = await api("api/connection");
+    byId("connection-status").textContent = connection.message;
+  } catch (error) {
+    byId("connection-status").textContent = "Cannot check the connection. Reopen this page from Home Assistant to try again.";
+  }
+}
+updateConnection();
+setInterval(updateConnection, 15000);
