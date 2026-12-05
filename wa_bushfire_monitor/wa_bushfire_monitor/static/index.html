@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Western Australia Bushfire Monitor · Setup</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<main>
+  <header><span class="eyebrow">WESTERN AUSTRALIA BUSHFIRE MONITOR</span><h1>Choose where to monitor</h1>
+    <p>Set your location, then choose the fire districts and councils you want to follow.</p></header>
+  <form id="settings">
+    <fieldset id="form-fields" disabled>
+    <section class="card">
+      <h2><span class="step">1</span>Your location</h2>
+      <p>Use the location already saved in Home Assistant. Review it before saving, especially if you are setting this up for another property.</p>
+      <button type="button" id="use-home">Use Home Assistant location</button>
+      <p id="location-note" class="help" aria-live="polite">Coordinates stay on your Home Assistant system.</p>
+      <label for="coordinates">Or paste latitude and longitude together</label>
+      <input id="coordinates" type="text" inputmode="text" placeholder="For example: -31.95, 115.86" autocomplete="off" aria-describedby="coordinate-help">
+      <p class="help" id="coordinate-help">Paste a coordinate pair copied from a map, separated by a comma. Leave blank to configure later.</p>
+    </section>
+    <div class="columns">
+      <section class="card"><h2><span class="step">2</span>Fire weather districts</h2>
+        <p>Choose one or more. Each district gets its own today and tomorrow rating.</p>
+        <label for="district-search">Search districts</label>
+        <input id="district-search" type="search" placeholder="Try Swan or Kimberley" autocomplete="off">
+        <div id="district-selected" class="chips" aria-label="Selected fire weather districts"></div>
+        <div id="district-count" class="help" aria-live="polite"></div>
+        <div id="district-options" class="options" role="group" aria-label="Fire weather district choices"></div>
+      </section>
+      <section class="card"><h2><span class="step">3</span>Local governments</h2>
+        <p>Choose one or more councils to check for Total Fire Ban declarations.</p>
+        <label for="government-search">Search councils</label>
+        <input id="government-search" type="search" placeholder="Try Mundaring or Kalamunda" autocomplete="off">
+        <div id="government-selected" class="chips" aria-label="Selected local governments"></div>
+        <div id="government-count" class="help" aria-live="polite"></div>
+        <div id="government-options" class="options" role="group" aria-label="Local government choices"></div>
+      </section>
+    </div>
+    <p class="help boundary-note">Selections do not automatically follow your coordinates. Confirm your districts and council on <a href="https://www.emergency.wa.gov.au/" target="_blank" rel="noopener noreferrer">Emergency WA</a>. Some council areas span more than one fire district.</p>
+    <footer><button class="primary" type="submit" id="save">Save monitoring settings</button><p id="status" role="status" aria-live="polite">Loading settings…</p></footer>
+    </fieldset>
+  </form>
+  <p class="small">These choices are saved locally and apply without restarting. Broker credentials and collection intervals stay in the add-on Configuration tab. Missing data is never an all-clear.</p>
+</main>
+</body>
+</html>

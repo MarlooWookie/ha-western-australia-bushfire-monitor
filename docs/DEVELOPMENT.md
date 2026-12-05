@@ -14,8 +14,8 @@ python3 -m venv .venv
 ## Build
 
 ```sh
-docker build --platform linux/arm64 --build-arg BUILD_ARCH=aarch64 --build-arg BUILD_VERSION=0.1.0 -t wa-bushfire-monitor:test-arm64 wa_bushfire_monitor
-docker build --platform linux/amd64 --build-arg BUILD_ARCH=amd64 --build-arg BUILD_VERSION=0.1.0 -t wa-bushfire-monitor:test-amd64 wa_bushfire_monitor
+docker build --platform linux/arm64 --build-arg BUILD_ARCH=aarch64 --build-arg BUILD_VERSION=0.2.0 -t wa-bushfire-monitor:test-arm64 wa_bushfire_monitor
+docker build --platform linux/amd64 --build-arg BUILD_ARCH=amd64 --build-arg BUILD_VERSION=0.2.0 -t wa-bushfire-monitor:test-amd64 wa_bushfire_monitor
 docker run --rm --platform linux/arm64 wa-bushfire-monitor:test-arm64 python -m wa_bushfire_monitor --help
 docker run --rm --platform linux/amd64 wa-bushfire-monitor:test-amd64 python -m wa_bushfire_monitor --help
 ```
@@ -34,7 +34,7 @@ docker stop wa-bushfire-monitor-test-broker
 docker network rm wa-bushfire-monitor-test
 ```
 
-Repeat the test with the AMD64 image/platform if available. The test checks actual broker delivery, retained discovery cleanup after a radius change, Home Assistant birth handling, per-entity unknown availability, non-retained state, the real service entry point, graceful shutdown, persistent startup cooldown and unexpected-death Last Will. The service is stopped during its initial cooldown, so it makes no external feed requests. This is a broker-level test, not a full Home Assistant UI acceptance test.
+Repeat the test with the AMD64 image/platform if available. The test checks actual broker delivery, live per-area discovery, retained discovery cleanup after area/radius changes, Home Assistant birth handling, per-entity unknown availability, non-retained state, the real service entry point, graceful shutdown, persistent startup cooldown and unexpected-death Last Will. The service is stopped during its initial cooldown, so it makes no external feed requests. This is a broker-level test, not a full Home Assistant UI acceptance test.
 
 ## Offline feed inspection
 
@@ -55,6 +55,8 @@ The result is parsed JSON, not a live hazard assessment. Never replace synthetic
 - Persistent rate reservations, restart cooldown, monotonic clock guards, Retry-After/backoff, old snapshot preservation and redacted failures.
 - Unchanged retrieval history, raw-body deduplication, pruning, CSV formula protection, consistent WAL backups and database reopening.
 - Config validation, generic entity identities and per-entity availability/expiry.
+- Missing-location behaviour, multiple districts/councils, stable per-area identities, and legacy single-area migration.
+- Atomic site settings, request size/type checks, ingress peer/user restrictions, CSRF and internal Home Assistant location response validation.
 
 ## Runtime boundaries
 

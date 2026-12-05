@@ -1,8 +1,8 @@
 FROM python:3.14.6-alpine3.24@sha256:26730869004e2b9c4b9ad09cab8625e81d256d1ce97e72df5520e806b1709f92
 
 ARG BUILD_ARCH
-ARG BUILD_VERSION=0.1.0
-LABEL io.hass.name="WA Bushfire Monitor" \
+ARG BUILD_VERSION=0.2.0
+LABEL io.hass.name="Western Australia Bushfire Monitor" \
       io.hass.description="Supplementary Emergency WA feed monitoring" \
       io.hass.type="app" \
       io.hass.version="${BUILD_VERSION}" \

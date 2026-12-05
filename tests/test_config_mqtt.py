@@ -38,7 +38,10 @@ def test_default_addon_options_match_runtime():
     addon = yaml.safe_load((root / "wa_bushfire_monitor/config.yaml").read_text())
     options = addon["options"] | {"latitude": -31, "longitude": 116}
     Config.from_dict(options)
-    assert set(options) == set(addon["schema"]) == set(Config.__dataclass_fields__)
+    assert set(options) <= set(addon["schema"]) == set(Config.__dataclass_fields__)
+    assert Config.from_dict(addon["options"], allow_unconfigured=True).has_location is False
+    assert addon["ingress"] and addon["homeassistant_api"]
+    assert "ports" not in addon
     assert set(addon["arch"]) == {"aarch64", "amd64"}
     assert addon["init"] is True
 

@@ -68,6 +68,18 @@ def main():
             wait(publisher.resync.is_set)
             publisher.publish(derive(config, store, time.time()))
             assert not publisher.resync.is_set()
+            # Live setup changes add per-area entities without restarting MQTT.
+            before = config
+            config = replace(
+                config,
+                fire_districts=("Swan Inland North", "Swan Coastal North"),
+                local_governments=("Shire of Mundaring", "City of Kalamunda"),
+            )
+            publisher.config = config
+            publisher.resync.set()
+            publisher.publish(derive(config, store, time.time()))
+            for topic in set(discovery(config)) - set(discovery(before)):
+                wait(lambda: received(topic))
             # A duplicate client ID makes the broker disconnect the publisher.
             # It must reconnect and rediscover without replacing the Publisher.
             duplicate = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="smoke_collector")
@@ -84,7 +96,12 @@ def main():
             wait(lambda: received("wa_bushfire/smoke/availability", b"offline"))
 
             # Reconfigure radii and confirm obsolete retained discovery is removed.
-            config2 = replace(config, radii_km=(5,))
+            config2 = replace(
+                config,
+                radii_km=(5,),
+                fire_districts=("Swan Inland North",),
+                local_governments=("Shire of Mundaring",),
+            )
             publisher = Publisher(config2, store)
             publisher.start()
             wait(publisher.connected.is_set)

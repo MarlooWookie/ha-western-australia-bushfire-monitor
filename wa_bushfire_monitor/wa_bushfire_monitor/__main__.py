@@ -9,23 +9,26 @@ import os
 from pathlib import Path
 import signal
 import sys
-from threading import Event
+from threading import Event, Thread
 import time
 
 from .collector import Collector
-from .config import Config, FEEDS
+from .config import FEEDS
 from .metrics import PERTH, derive
 from .mqtt import Publisher
 from .parsers import parse
 from .storage import Store
+from .settings import Settings
+from .web import make_server
 
 LOG = logging.getLogger(__name__)
 
 
 def run(args):
     os.umask(0o077)
-    config = Config.from_dict(json.loads(Path(args.options).read_text()))
     Path(args.database).parent.mkdir(parents=True, exist_ok=True)
+    settings = Settings(args.options, Path(args.database).with_name("site.json"))
+    config = settings.current()
     with Path(args.database + ".lock").open("a") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -38,11 +41,20 @@ def run(args):
         stop = Event()
         for signum in (signal.SIGTERM, signal.SIGINT):
             signal.signal(signum, lambda *_: stop.set())
+        web = make_server(settings, args.database)
+        web_thread = Thread(target=web.serve_forever, daemon=True)
+        web_thread.start()
         publisher.start()
         last_publish, last_maintenance = 0, 0
         LOG.info("Collector started; initial five-minute feed cooldown is active")
         try:
             while not stop.is_set():
+                updated = settings.current()
+                if updated != config:
+                    config = updated
+                    collector.config = config
+                    publisher.config = config
+                    publisher.resync.set()
                 changed = False
                 for source in FEEDS:
                     if stop.is_set():
@@ -60,6 +72,9 @@ def run(args):
                     last_maintenance = time.monotonic()
                 stop.wait(1)
         finally:
+            web.shutdown()
+            web.server_close()
+            web_thread.join(timeout=5)
             publisher.stop()
             store.close()
 
@@ -92,7 +107,7 @@ def maintenance(config, store, export_directory):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="WA Bushfire Monitor")
+    parser = argparse.ArgumentParser(description="Western Australia Bushfire Monitor")
     commands = parser.add_subparsers(dest="command", required=True)
     service = commands.add_parser("run")
     service.add_argument("--options", default="/data/options.json")

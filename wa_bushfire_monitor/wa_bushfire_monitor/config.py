@@ -21,13 +21,15 @@ ATTRIBUTION = (
 
 @dataclass(frozen=True)
 class Config:
-    latitude: float
-    longitude: float
-    location_name: str = "WA Bushfire Monitor"
+    latitude: float | None = None
+    longitude: float | None = None
+    location_name: str = "Western Australia Bushfire Monitor"
     instance_id: str = "wa_bushfire"
     radii_km: tuple[float, ...] = (5, 10, 20)
     fire_district: str = ""
     local_government: str = ""
+    fire_districts: tuple[str, ...] = ()
+    local_governments: tuple[str, ...] = ()
     incident_types: tuple[str, ...] = ("Bushfire", "Fire", "Report of Smoke")
     poll_seconds: int = 600
     stale_seconds: int = 1800
@@ -42,16 +44,20 @@ class Config:
     discovery_prefix: str = "homeassistant"
 
     @classmethod
-    def from_dict(cls, data):
+    def from_dict(cls, data, *, allow_unconfigured=False):
         if set(data) - set(cls.__dataclass_fields__):
             raise ValueError("Unrecognised configuration option")
         data = dict(data)
-        for name in ("radii_km", "incident_types"):
+        for name in ("radii_km", "incident_types", "fire_districts", "local_governments"):
             if name in data:
+                if not isinstance(data[name], (list, tuple)):
+                    raise ValueError(f"{name} must be a list")
                 data[name] = tuple(data[name])
         cfg = cls(**data)
         for name, lower, upper in (("latitude", -90, 90), ("longitude", -180, 180)):
             value = getattr(cfg, name)
+            if allow_unconfigured and cfg.latitude is None and cfg.longitude is None:
+                continue
             if isinstance(value, bool) or not isinstance(value, (int, float)):
                 raise ValueError(f"{name} must be a configured number")
             if not math.isfinite(value) or not lower <= value <= upper:
@@ -98,4 +104,22 @@ class Config:
                 raise ValueError(f"Invalid {name}")
         if not cfg.mqtt_host.strip() or not cfg.location_name.strip():
             raise ValueError("mqtt_host and location_name cannot be empty")
+        for name in ("fire_districts", "local_governments"):
+            names = getattr(cfg, name)
+            if len(names) > 30 or any(not isinstance(n, str) or not n.strip() or len(n) > 100 for n in names):
+                raise ValueError(f"Invalid {name}; choose at most 30 areas")
+            if len({n.strip().casefold() for n in names}) != len(names):
+                raise ValueError(f"Duplicate {name}")
         return cfg
+
+    @property
+    def districts(self):
+        return self.fire_districts or ((self.fire_district.strip(),) if self.fire_district.strip() else ())
+
+    @property
+    def governments(self):
+        return self.local_governments or ((self.local_government.strip(),) if self.local_government.strip() else ())
+
+    @property
+    def has_location(self):
+        return self.latitude is not None and self.longitude is not None

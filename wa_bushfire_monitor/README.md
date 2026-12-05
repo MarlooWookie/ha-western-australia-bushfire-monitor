@@ -1,4 +1,4 @@
-# WA Bushfire Monitor
+# Western Australia Bushfire Monitor
 
 Collect designated Emergency WA feeds, create MQTT entities for your location and keep a persistent SQLite archive. Supports ARM64 Raspberry Pi 5 and AMD64 Home Assistant OS.
 

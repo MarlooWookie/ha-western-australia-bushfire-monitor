@@ -8,7 +8,7 @@ import paho.mqtt.client as mqtt
 
 from . import __version__
 from .config import FEEDS
-from .metrics import radius_key
+from .metrics import radius_key, area_key
 
 LOG = logging.getLogger(__name__)
 
@@ -19,15 +19,24 @@ def entities(config):
         "warning_area": ("Inside listed bushfire warning area", "binary_sensor", None),
         "warning_level": ("Listed bushfire warning level", "sensor", None),
         "cap_warning_area": ("Inside CAP bushfire warning area", "binary_sensor", None),
-        "fire_danger_today": ("Fire danger today", "sensor", None),
-        "fire_danger_tomorrow": ("Fire danger tomorrow", "sensor", None),
-        "total_fire_ban": ("Total fire ban listed today", "binary_sensor", None),
+        "fire_danger_today": ("Fire danger today (single district)", "sensor", None),
+        "fire_danger_tomorrow": ("Fire danger tomorrow (single district)", "sensor", None),
+        "total_fire_ban": ("Total fire ban in selected councils", "binary_sensor", None),
         "collector_health": ("Collector health", "sensor", None),
     }
     definitions.update(
         {radius_key(r): (f"Listed incidents within {r:g} km", "sensor", "incidents") for r in config.radii_km}
     )
     definitions.update({f"{s}_health": (f"{s.replace('_', ' ').title()} feed health", "sensor", None) for s in FEEDS})
+    for district in config.districts:
+        for day in ("today", "tomorrow"):
+            definitions[area_key("district", district) + "_" + day] = (f"{district} fire danger {day}", "sensor", None)
+    for government in config.governments:
+        definitions[area_key("government", government) + "_ban"] = (
+            f"{government} total fire ban",
+            "binary_sensor",
+            None,
+        )
     return definitions
 
 
@@ -46,11 +55,11 @@ def discovery(config):
             "device": {
                 "identifiers": [config.instance_id],
                 "name": config.location_name,
-                "manufacturer": "WA Bushfire Monitor community",
+                "manufacturer": "Western Australia Bushfire Monitor community",
                 "model": "Emergency WA feed monitor",
                 "sw_version": __version__,
             },
-            "origin": {"name": "WA Bushfire Monitor", "sw_version": __version__},
+            "origin": {"name": "Western Australia Bushfire Monitor", "sw_version": __version__},
             "json_attributes_topic": f"{base}/attributes",
         }
         if component == "binary_sensor":

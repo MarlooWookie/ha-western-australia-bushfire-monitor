@@ -1,0 +1,85 @@
+"""Local site preferences and an allowlisted Home Assistant location lookup."""
+
+from dataclasses import asdict
+import json
+import os
+from pathlib import Path
+import threading
+import urllib.request
+
+from .collector import NoRedirect
+from .config import Config
+
+SITE_FIELDS = {"latitude", "longitude", "fire_districts", "local_governments"}
+
+
+def site_values(config):
+    return {
+        "latitude": config.latitude,
+        "longitude": config.longitude,
+        "fire_districts": list(config.districts),
+        "local_governments": list(config.governments),
+    }
+
+
+class Settings:
+    def __init__(self, options_path, site_path):
+        self.options_path, self.site_path = Path(options_path), Path(site_path)
+        self.lock = threading.RLock()
+        self.base = json.loads(self.options_path.read_text())
+        overrides = json.loads(self.site_path.read_text()) if self.site_path.exists() else {}
+        self.config = self._resolve(overrides)
+
+    def _resolve(self, overrides):
+        if not isinstance(overrides, dict) or set(overrides) - SITE_FIELDS:
+            raise ValueError("Invalid site settings")
+        options = self.base | overrides
+        # Explicit new lists (including empty lists) supersede legacy single areas.
+        if "fire_districts" in overrides:
+            options["fire_district"] = ""
+        if "local_governments" in overrides:
+            options["local_government"] = ""
+        return Config.from_dict(options, allow_unconfigured=True)
+
+    def current(self):
+        with self.lock:
+            return self.config
+
+    def save(self, data):
+        if not isinstance(data, dict) or set(data) != SITE_FIELDS:
+            raise ValueError("Submit location and both area lists")
+        for key in ("fire_districts", "local_governments"):
+            if isinstance(data[key], list):
+                data[key] = [s.strip() if isinstance(s, str) else s for s in data[key]]
+        with self.lock:
+            config = self._resolve(data)
+            temporary = self.site_path.with_suffix(".tmp")
+            # Mode is explicit: tests and auxiliary entry points need not set umask.
+            fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, "w") as stream:
+                json.dump({k: asdict(config)[k] for k in SITE_FIELDS}, stream, allow_nan=False)
+                stream.flush()
+                os.fsync(stream.fileno())
+            temporary.replace(self.site_path)
+            self.config = config
+            return site_values(config)
+
+
+def home_location():
+    token = os.environ.get("SUPERVISOR_TOKEN")
+    if not token:
+        raise ValueError("Home Assistant location is available when installed as an add-on")
+    request = urllib.request.Request("http://supervisor/core/api/config", headers={"Authorization": f"Bearer {token}"})
+    # Fixed internal URL; no redirects, user tokens or credentials in browser responses.
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+    with opener.open(request, timeout=10) as response:
+        raw = response.read(1024 * 1024 + 1)
+        if len(raw) > 1024 * 1024:
+            raise ValueError("Home Assistant response is too large")
+        data = json.loads(raw)
+    checked = Config.from_dict({"latitude": data.get("latitude"), "longitude": data.get("longitude")})
+    return {
+        "latitude": checked.latitude,
+        "longitude": checked.longitude,
+        "name": str(data.get("location_name", "Home Assistant"))[:100],
+    }

@@ -1,6 +1,8 @@
 """Derived local indicators with explicit unknown, stale and failed states."""
 
 from datetime import datetime, timedelta
+import hashlib
+import re
 from zoneinfo import ZoneInfo
 
 from .config import ATTRIBUTION, FEEDS
@@ -23,6 +25,17 @@ KNOWN_INCIDENTS = {
     "Flood",
     "Other",
 }
+
+
+def area_key(kind, name):
+    normalized = name.strip().casefold()
+    slug = re.sub(r"[^a-z0-9]+", "_", normalized).strip("_")[:40]
+    return f"{kind}_{slug}_{hashlib.sha256(normalized.encode()).hexdigest()[:10]}"
+
+
+def government_name(name):
+    # Accommodate documented hyphen/slash/space spelling variants, not substrings.
+    return re.sub(r"[^a-z0-9]", "", name.casefold())
 
 
 def radius_key(radius):
@@ -89,7 +102,7 @@ def _cap_inside(records, point, now):
 
 def derive(config, store, now):
     today = datetime.fromtimestamp(now, PERTH).date()
-    point = (config.latitude, config.longitude)
+    point = (config.latitude, config.longitude) if config.has_location else None
     health = {source: source_health(store, source, now, config.stale_seconds) for source in FEEDS}
     values = {radius_key(r): None for r in config.radii_km}
     values.update(
@@ -101,7 +114,7 @@ def derive(config, store, now):
         fire_danger_tomorrow=None,
         total_fire_ban=None,
     )
-    notes = {}
+    notes = {"location_missing": not config.has_location}
     records = {}
     for source in FEEDS:
         snap = store.snapshot(source)
@@ -112,40 +125,46 @@ def derive(config, store, now):
         unfamiliar = sum(r["kind"] not in KNOWN_INCIDENTS for r in records["incidents"])
         notes["incidents_without_location"] = missing
         notes["unrecognised_incident_types"] = unfamiliar
-        if not missing and not unfamiliar:
+        if not missing and not unfamiliar and point is not None:
             distances = [distance_km(point, r["point"]) for r in selected]
             for radius in config.radii_km:
                 values[radius_key(radius)] = sum(d <= radius for d in distances)
             if distances:
                 values["nearest_incident_km"] = round(min(distances), 2)
-    if records["warnings"] is not None:
+    if records["warnings"] is not None and point is not None:
         values["warning_area"], values["warning_level"] = _warning_metrics(records["warnings"], point)
     if records["capau"] is not None:
-        values["cap_warning_area"] = _cap_inside(records["capau"], point, now)
+        values["cap_warning_area"] = _cap_inside(records["capau"], point, now) if point is not None else None
         notes["cap_expiry_anomalies"] = sum(i["expiry_anomaly"] for r in records["capau"] for i in r["infos"])
-    if records["fire_danger_ratings"] is not None and config.fire_district:
-        for key, day in (("fire_danger_today", today), ("fire_danger_tomorrow", today + timedelta(days=1))):
+    for district in config.districts:
+        for suffix, day in (("today", today), ("tomorrow", today + timedelta(days=1))):
+            key = area_key("district", district) + "_" + suffix
+            values[key] = None
             matches = [
                 r
-                for r in records["fire_danger_ratings"]
-                if r["date"] == day.isoformat() and r["district"].casefold() == config.fire_district.strip().casefold()
+                for r in (records["fire_danger_ratings"] or [])
+                if r["date"] == day.isoformat() and r["district"].casefold() == district.strip().casefold()
             ]
             if len(matches) == 1 and matches[0]["issued"] is not None and matches[0]["issued"] <= now + 120:
                 values[key] = matches[0]["rating"]
-    if records["total_fire_bans"] is not None and config.local_government:
+            # Preserve the original sensors when exactly one district is selected.
+            if len(config.districts) == 1:
+                values["fire_danger_" + suffix] = values[key]
+    for government in config.governments:
+        key = area_key("government", government) + "_ban"
+        values[key] = None
         matches = [
             r
-            for r in records["total_fire_bans"]
-            if r["date"] == today.isoformat()
-            and r["local_government"].casefold() == config.local_government.strip().casefold()
+            for r in (records["total_fire_bans"] or [])
+            if r["date"] == today.isoformat() and government_name(r["local_government"]) == government_name(government)
         ]
         if any(
             r["period"].casefold() == "all day" and r["issued"] is not None and r["issued"] <= now + 120
             for r in matches
         ):
+            values[key] = True
             values["total_fire_ban"] = True
-        # Absence from this positive-only feed is not proof of no ban. Partial-day
-        # text and cancellation formats need samples before they can be interpreted.
+        # Missing/unsupported declarations never establish an authoritative off.
     values.update({f"{source}_health": state for source, state in health.items()})
     degraded = any(v != "ok" for v in health.values()) or any(notes.values())
     values["collector_health"] = "degraded" if degraded else "ok"
@@ -163,4 +182,5 @@ def derive(config, store, now):
         "diagnostics": notes,
         "attribution": ATTRIBUTION,
         "computed_at": now,
+        "selected_areas": {"fire_districts": list(config.districts), "local_governments": list(config.governments)},
     }
