@@ -16,6 +16,7 @@ from .collector import Collector
 from .config import FEEDS
 from .metrics import PERTH, derive
 from .broker import ManagedPublisher
+from .card_install import CardInstaller
 from .parsers import parse
 from .storage import Store
 from .settings import Settings
@@ -41,9 +42,12 @@ def run(args):
         stop = Event()
         for signum in (signal.SIGTERM, signal.SIGINT):
             signal.signal(signum, lambda *_: stop.set())
-        web = make_server(settings, args.database, connection_status=publisher.status)
+        cards = CardInstaller(config.dashboard_cards)
+        web = make_server(settings, args.database, connection_status=publisher.status, card_status=cards.status)
         web_thread = Thread(target=web.serve_forever, daemon=True)
         web_thread.start()
+        card_thread = Thread(target=cards.run, args=(stop,), daemon=True)
+        card_thread.start()
         publisher.start()
         last_publish, last_maintenance = 0, 0
         LOG.info("Collector started; initial five-minute feed cooldown is active")
@@ -76,6 +80,7 @@ def run(args):
             web.shutdown()
             web.server_close()
             web_thread.join(timeout=5)
+            card_thread.join(timeout=5)
             publisher.stop()
             store.close()
 

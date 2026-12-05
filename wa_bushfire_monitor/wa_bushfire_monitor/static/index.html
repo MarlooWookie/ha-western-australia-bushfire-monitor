@@ -16,6 +16,12 @@
     <p id="connection-status" role="status" aria-live="polite">Checking MQTT connection…</p>
     <p class="help">With Mosquitto broker running, a new installation connects automatically—no login to enter. If sensors do not appear, go to Settings → Devices &amp; services and configure the discovered MQTT integration. Existing manual broker settings are kept.</p>
   </section>
+  <section class="card" aria-labelledby="cards-heading">
+    <h2 id="cards-heading">Cards for your dashboards</h2>
+    <p id="cards-status" role="status" aria-live="polite">Checking bundled card installation…</p>
+    <p class="help">All six cards are included in this add-on. Once installed, reload Home Assistant, then choose Edit dashboard → Add card and search Western Australia. Pick a card and select its sensor. Your existing dashboard layouts stay unchanged.</p>
+    <pre id="cards-resource" hidden></pre>
+  </section>
   <form id="settings">
     <fieldset id="form-fields" disabled>
     <section class="card">

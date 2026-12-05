@@ -2,7 +2,7 @@
 
 A local, open-source Home Assistant OS add-on (also called an app) for designated **Emergency WA** feeds, location-aware MQTT sensors and persistent research snapshots. Generic WA branding; usable for homes, venues and community organisations. The initial deployment is a theatre, but no theatre name, address or credentials are built in.
 
-**Version 0.3.0 — experimental.** ARM64 (`aarch64`, including Raspberry Pi 5) and AMD64 (`amd64`). Built and tested locally on both architectures; installation on a physical HAOS host remains an acceptance step. Nothing has been published externally.
+**Version 0.4.0 — experimental.** ARM64 (`aarch64`, including Raspberry Pi 5) and AMD64 (`amd64`). Built and tested locally on both architectures; automatic MQTT setup on a physical HAOS host remains an acceptance step.
 
 This is supplementary monitoring. A zero count means no matching incidents were listed in a successfully parsed, fresh feed. It does not establish that a location is safe. Continue checking [Emergency WA](https://www.emergency.wa.gov.au/) and official instructions.
 
@@ -17,13 +17,43 @@ This is supplementary monitoring. A zero count means no matching incidents were 
 - Restart-safe polling, a five-minute minimum per feed, Retry-After handling and exponential backoff.
 - Offline fixtures, unit tests, real MQTT smoke tests, Docker build and CI that **does not publish images**.
 
-## Install
+## Install from this repository
 
-For a local trial, copy the `wa_bushfire_monitor` folder to `/addons/wa_bushfire_monitor` on your Home Assistant OS host, refresh the add-on store and install the local add-on. This requires host filesystem access; the ordinary `/config` File editor view is not the local add-ons folder.
+You need **Home Assistant OS** on an ARM64 or AMD64 device. Raspberry Pi 5 is supported. No HACS installation is needed.
 
-After you choose to publish the repository, users can add its Git URL through the add-on/app store’s **Repositories** menu. This version builds its image on the host; it has no placeholder registry dependency. See [installation and configuration](wa_bushfire_monitor/DOCS.md) and [publishing instructions](docs/PUBLISHING.md).
+1. In Home Assistant, open **Settings → Add-ons → Add-on Store**. On newer versions, this is **Settings → Apps → Install app**.
+2. Open the **⋮** menu and select **Repositories**.
+3. Paste the repository address below, select **Add**, then close the repository dialog:
 
-Start Mosquitto broker, then start this add-on and select **Open Web UI**. With default MQTT settings it connects automatically; no separate login is needed. If MQTT is not already configured in Home Assistant, accept its discovered integration under Settings → Devices & services. Copy Home Assistant’s saved location or paste a coordinate pair, search and tick your areas, and save. No restart is needed for site changes. Areas are not inferred from coordinates. The initial feed cooldown is five minutes; setup remains available during it.
+   ```text
+   https://github.com/MarlooWookie/ha-western-australia-bushfire-monitor
+   ```
+
+4. Find **Western Australia Bushfire Monitor** in the store and select **Install**. If it does not appear, refresh the store and search again. The image is built on your Home Assistant device, so installation may take several minutes.
+5. If you do not already have it, install **Mosquitto broker** from the official store. Start Mosquitto and enable **Start on boot**. Existing Mosquitto installations can be reused.
+6. Start **Western Australia Bushfire Monitor**. Leave its MQTT settings at their defaults for automatic connection; no separate username or password is needed.
+7. From the add-on's **Info** tab, select **Open Web UI**. Choose **Use Home Assistant location**, or paste a coordinate pair for the property you want to monitor.
+8. Search and tick your **fire weather districts** and **local governments**, then select **Save monitoring settings**. The searchable lists are in Open Web UI; the Configuration tab has separate manual-entry fields.
+9. Under **Settings → Devices & services**, configure the discovered **MQTT** integration if it is not already set up. Keep MQTT discovery enabled. The monitor's device and sensors then appear under MQTT.
+10. Enable **Start on boot** for the monitor and include it in your Home Assistant backups.
+
+Each restart has a **five-minute delay before requesting feeds**. Setup remains available during that time, and sensors may initially show unavailable. Open Web UI shows the MQTT connection status. Location and area changes made there apply without restarting; areas are not automatically inferred from your coordinates.
+
+For an external MQTT broker or existing manual credentials, see the [configuration guide](wa_bushfire_monitor/DOCS.md).
+
+### Updating
+
+When a new version is available, back up the add-on, open its page and select **Update**. If the update is not shown, use the store's **Check for updates** option and reopen the add-on page. Keep the same repository and installation to preserve settings and history; uninstalling is not part of an update.
+
+### Local installation for development
+
+Alternatively, copy the `wa_bushfire_monitor` folder to `/addons/wa_bushfire_monitor` on your Home Assistant OS host, refresh the store and install it from local add-ons. This requires host filesystem access; the ordinary `/config` File editor view is not the local add-ons folder. See [installation and configuration](wa_bushfire_monitor/DOCS.md) and [publishing instructions](docs/PUBLISHING.md).
+
+## Cards for your own dashboards
+
+The add-on includes and automatically installs six **Western Australia dashboard cards**. After Open Web UI reports **Cards installed**, reload Home Assistant and use **Edit dashboard → Add card** to add individual cards wherever you want. Each has a visual sensor selector: fire danger, fire bans, bushfire warnings, nearby incidents, nearest incident and monitoring health.
+
+[Add cards to your dashboard](docs/CARDS.md). No separate card download or HACS installation is required. Installation uses writable Home Assistant configuration access and its resource API. A newly created `www` folder requires a one-time Home Assistant restart; YAML-managed resources require the entry shown in Open Web UI. Live Home Assistant frontend verification remains a pilot step.
 
 ## Data boundaries
 
@@ -47,6 +77,7 @@ Weather Chaser district/local FBI, BOM observations and DataQuoll are **not acti
 - [Development and testing](docs/DEVELOPMENT.md)
 - [Local trial and publication checklist](docs/PUBLISHING.md)
 - [Theatre pilot configuration](examples/theatre-options.json)
+- [Dashboard installation and card meanings](docs/DASHBOARD.md)
 - [Example dashboard](examples/dashboard.yaml)
 
 ## Licence and attribution

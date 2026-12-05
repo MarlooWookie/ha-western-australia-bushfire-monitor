@@ -1,20 +1,196 @@
-# Example only. Select the actual entity IDs from your MQTT device page.
-# Names vary with location_name, HA entity naming and prior installations.
-# Do not replace unavailable values with zero/off in templates or automations.
+# Example: replace every example entity ID with your actual MQTT entity ID.
+# See docs/DASHBOARD.md before adding this card. No HACS cards required.
 type: vertical-stack
 cards:
+- type: markdown
+  content: |-
+    # Bushfire monitoring
+    Your selected location and areas. Forecasts, current warnings and data health are shown separately.
+
+    [Open Emergency WA](https://www.emergency.wa.gov.au/)
+- type: grid
+  columns: 2
+  square: false
+  cards:
   - type: markdown
-    content: >-
-      Supplementary monitoring. Unknown is not an all-clear.
-      Check [Emergency WA](https://www.emergency.wa.gov.au/) for current official information.
-  - type: entities
-    title: WA bushfire monitoring
-    entities:
-      - sensor.wa_bushfire_monitor_collector_health
-      - sensor.wa_bushfire_monitor_fire_danger_today
-      - sensor.wa_bushfire_monitor_fire_danger_tomorrow
-      - binary_sensor.wa_bushfire_monitor_total_fire_ban_listed_today
-      - binary_sensor.wa_bushfire_monitor_inside_listed_bushfire_warning_area
-      - sensor.wa_bushfire_monitor_listed_bushfire_warning_level
-      - sensor.wa_bushfire_monitor_listed_incidents_within_5_km
-      - sensor.wa_bushfire_monitor_nearest_listed_incident
+    title: Fire danger · Today
+    entity_id:
+    - sensor.wa_bushfire_monitor_fire_danger_today
+    content: |-
+      <ha-icon icon="mdi:fire"></ha-icon>
+
+      {% set value = states('sensor.wa_bushfire_monitor_fire_danger_today') %}
+      {% if value in ['unknown', 'unavailable', 'none', ''] %}
+      <ha-alert alert-type="warning">Rating unavailable</ha-alert>
+      Check the selected district and feed status. For multiple districts, use a separate card for each district's sensor.
+      {% elif value == 'No Rating' %}
+      <ha-alert alert-type="info">No Rating published</ha-alert>
+      This is the provider's category, not a safety assessment.
+      {% else %}
+      <ha-alert alert-type="{{ 'error' if value in ['Extreme', 'Catastrophic'] else 'warning' if value == 'High' else 'info' }}">{{ value | e }}</ha-alert>
+      District forecast, not the severity of a nearby incident. Check Emergency WA for current guidance.
+      {% endif %}
+  - type: markdown
+    title: Fire danger · Tomorrow
+    entity_id:
+    - sensor.wa_bushfire_monitor_fire_danger_tomorrow
+    content: |-
+      <ha-icon icon="mdi:fire"></ha-icon>
+
+      {% set value = states('sensor.wa_bushfire_monitor_fire_danger_tomorrow') %}
+      {% if value in ['unknown', 'unavailable', 'none', ''] %}
+      <ha-alert alert-type="warning">Rating unavailable</ha-alert>
+      Check the selected district and feed status. For multiple districts, use a separate card for each district's sensor.
+      {% elif value == 'No Rating' %}
+      <ha-alert alert-type="info">No Rating published</ha-alert>
+      This is the provider's category, not a safety assessment.
+      {% else %}
+      <ha-alert alert-type="{{ 'error' if value in ['Extreme', 'Catastrophic'] else 'warning' if value == 'High' else 'info' }}">{{ value | e }}</ha-alert>
+      District forecast, not the severity of a nearby incident. Check Emergency WA for current guidance.
+      {% endif %}
+- type: grid
+  columns: 2
+  square: false
+  cards:
+  - type: markdown
+    title: Warning at your location
+    entity_id:
+    - sensor.wa_bushfire_monitor_listed_bushfire_warning_level
+    content: |-
+      <ha-icon icon="mdi:alert-outline"></ha-icon>
+
+      {% set value = states('sensor.wa_bushfire_monitor_listed_bushfire_warning_level') %}
+      {% if value in ['unknown', 'unavailable', 'none', ''] %}
+      <ha-alert alert-type="warning">Warning information unavailable</ha-alert>
+      Check Emergency WA directly before making a decision.
+      {% elif value == 'No listed warning' %}
+      <ha-alert alert-type="info">No listed warning covering this point</ha-alert>
+      This checks published bushfire warning boundaries. It does not establish that the location is safe.
+      {% else %}
+      <ha-alert alert-type="{{ 'error' if value == 'Emergency Warning' else 'warning' if value == 'Watch and Act' else 'info' }}">{{ value | e }}</ha-alert>
+      A published bushfire warning covers the configured location. Read the official warning for instructions.
+      {% endif %}
+
+      [Read official warnings](https://www.emergency.wa.gov.au/)
+  - type: markdown
+    title: Total Fire Ban · selected councils
+    entity_id:
+    - binary_sensor.wa_bushfire_monitor_total_fire_ban_listed_today
+    content: |-
+      <ha-icon icon="mdi:fire-off"></ha-icon>
+
+      {% set value = states('binary_sensor.wa_bushfire_monitor_total_fire_ban_listed_today') %}
+      {% if value == 'on' %}
+      <ha-alert alert-type="error">Total Fire Ban declared</ha-alert>
+      A current, supported declaration matches at least one selected council. Check which council and read the restrictions on Emergency WA.
+      {% else %}
+      <ha-alert alert-type="warning">Ban status not confirmed</ha-alert>
+      The monitor has no confirmed current declaration for these selections. This does not mean a ban is absent.
+      {% endif %}
+
+      [Check official fire bans](https://www.emergency.wa.gov.au/)
+- type: grid
+  columns: 2
+  square: false
+  cards:
+  - type: markdown
+    title: Listed incidents · within 5 km
+    entity_id:
+    - sensor.wa_bushfire_monitor_listed_incidents_within_5_km
+    content: |-
+      <ha-icon icon="mdi:map-marker-radius"></ha-icon>
+
+      {% set value = states('sensor.wa_bushfire_monitor_listed_incidents_within_5_km') %}
+      {% if is_number(value) %}
+      ## {{ value | int }} listed
+      {% if value | int == 0 %}
+      No matching incidents are listed within this distance in the fresh feed. This is not an all-clear.
+      {% else %}
+      Reported incident points within this distance of your location. Counts include your selected incident types.
+      {% endif %}
+      {% else %}
+      <ha-alert alert-type="warning">Incident count unavailable</ha-alert>
+      Check your location and feed status. Missing data is not zero incidents.
+      {% endif %}
+  - type: markdown
+    title: Listed incidents · within 10 km
+    entity_id:
+    - sensor.wa_bushfire_monitor_listed_incidents_within_10_km
+    content: |-
+      <ha-icon icon="mdi:map-marker-radius"></ha-icon>
+
+      {% set value = states('sensor.wa_bushfire_monitor_listed_incidents_within_10_km') %}
+      {% if is_number(value) %}
+      ## {{ value | int }} listed
+      {% if value | int == 0 %}
+      No matching incidents are listed within this distance in the fresh feed. This is not an all-clear.
+      {% else %}
+      Reported incident points within this distance of your location. Counts include your selected incident types.
+      {% endif %}
+      {% else %}
+      <ha-alert alert-type="warning">Incident count unavailable</ha-alert>
+      Check your location and feed status. Missing data is not zero incidents.
+      {% endif %}
+  - type: markdown
+    title: Listed incidents · within 20 km
+    entity_id:
+    - sensor.wa_bushfire_monitor_listed_incidents_within_20_km
+    content: |-
+      <ha-icon icon="mdi:map-marker-radius"></ha-icon>
+
+      {% set value = states('sensor.wa_bushfire_monitor_listed_incidents_within_20_km') %}
+      {% if is_number(value) %}
+      ## {{ value | int }} listed
+      {% if value | int == 0 %}
+      No matching incidents are listed within this distance in the fresh feed. This is not an all-clear.
+      {% else %}
+      Reported incident points within this distance of your location. Counts include your selected incident types.
+      {% endif %}
+      {% else %}
+      <ha-alert alert-type="warning">Incident count unavailable</ha-alert>
+      Check your location and feed status. Missing data is not zero incidents.
+      {% endif %}
+  - type: markdown
+    title: Nearest listed incident
+    entity_id:
+    - sensor.wa_bushfire_monitor_nearest_listed_incident
+    content: |-
+      <ha-icon icon="mdi:map-marker-distance"></ha-icon>
+
+      {% set value = states('sensor.wa_bushfire_monitor_nearest_listed_incident') %}
+      {% if is_number(value) %}
+      ## {{ value | float | round(1) }} km
+      Distance to a reported incident point—not the fire edge or a safe separation distance.
+      {% else %}
+      <ha-alert alert-type="info">No distance available</ha-alert>
+      There may be no matching incidents, or location/feed information may be missing. Check the incident count and data health.
+      {% endif %}
+- type: markdown
+  title: Monitoring status
+  entity_id:
+  - sensor.wa_bushfire_monitor_collector_health
+  content: |-
+    <ha-icon icon="mdi:database-clock"></ha-icon>
+
+    {% set value = states('sensor.wa_bushfire_monitor_collector_health') %}
+    {% if value == 'ok' %}
+    <ha-alert alert-type="success">Feed checks passing</ha-alert>
+    The collector is reporting healthy data checks. This describes the monitor, not fire safety; individual area readings may still be unavailable.
+    {% else %}
+    <ha-alert alert-type="warning">Monitoring needs attention</ha-alert>
+    Status: **{{ value | e }}**. One or more checks may be missing, stale or degraded. Use Emergency WA directly while investigating.
+    {% endif %}
+- type: entities
+  title: Feed details
+  show_header_toggle: false
+  entities:
+  - entity: sensor.wa_bushfire_monitor_incidents_feed_health
+    name: Incident feed
+  - entity: sensor.wa_bushfire_monitor_warnings_feed_health
+    name: Warning feed
+  - entity: sensor.wa_bushfire_monitor_fire_danger_ratings_feed_health
+    name: Fire danger feed
+  - entity: sensor.wa_bushfire_monitor_total_fire_bans_feed_health
+    name: Fire ban feed
+  - entity: sensor.wa_bushfire_monitor_capau_feed_health
+    name: CAP diagnostic feed

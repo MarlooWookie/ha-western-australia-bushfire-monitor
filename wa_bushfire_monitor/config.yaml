@@ -1,5 +1,5 @@
 name: Western Australia Bushfire Monitor
-version: "0.3.0"
+version: "0.4.0"
 slug: wa_bushfire_monitor
 description: Local Emergency WA monitoring, MQTT sensors and historical snapshots
 arch:
@@ -19,6 +19,9 @@ homeassistant_api: true
 services:
   - mqtt:want
 map:
+  - type: homeassistant_config
+    path: /homeassistant
+    read_only: false
   - type: share
     read_only: false
 options:
@@ -34,6 +37,7 @@ options:
   retain_raw: true
   export_daily: false
   mqtt_mode: auto
+  dashboard_cards: true
   mqtt_host: core-mosquitto
   mqtt_port: 1883
   mqtt_username: ""
@@ -61,6 +65,7 @@ schema:
   retain_raw: bool
   export_daily: bool
   mqtt_mode: list(auto|manual)
+  dashboard_cards: bool
   mqtt_host: str
   mqtt_port: port
   mqtt_username: str

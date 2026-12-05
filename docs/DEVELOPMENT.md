@@ -1,6 +1,6 @@
 # Development and tests
 
-Python 3.14 is the container runtime. Runtime dependencies are `defusedxml` and `paho-mqtt`; parsers, storage and geographical calculations otherwise use the standard library. Tests never request live feeds.
+Python 3.14 is the container runtime. Runtime dependencies are `defusedxml`, `paho-mqtt` and `websockets`; parsers, storage and geographical calculations otherwise use the standard library. Tests never request live feeds.
 
 From the repository root:
 
@@ -14,8 +14,8 @@ python3 -m venv .venv
 ## Build
 
 ```sh
-docker build --platform linux/arm64 --build-arg BUILD_ARCH=aarch64 --build-arg BUILD_VERSION=0.3.0 -t wa-bushfire-monitor:test-arm64 wa_bushfire_monitor
-docker build --platform linux/amd64 --build-arg BUILD_ARCH=amd64 --build-arg BUILD_VERSION=0.3.0 -t wa-bushfire-monitor:test-amd64 wa_bushfire_monitor
+docker build --platform linux/arm64 --build-arg BUILD_ARCH=aarch64 --build-arg BUILD_VERSION=0.4.0 -t wa-bushfire-monitor:test-arm64 wa_bushfire_monitor
+docker build --platform linux/amd64 --build-arg BUILD_ARCH=amd64 --build-arg BUILD_VERSION=0.4.0 -t wa-bushfire-monitor:test-amd64 wa_bushfire_monitor
 docker run --rm --platform linux/arm64 wa-bushfire-monitor:test-arm64 python -m wa_bushfire_monitor --help
 docker run --rm --platform linux/amd64 wa-bushfire-monitor:test-amd64 python -m wa_bushfire_monitor --help
 ```
@@ -80,3 +80,11 @@ The result is parsed JSON, not a live hazard assessment. Never replace synthetic
 ## Runtime boundaries
 
 The five source URLs are fixed. Do not add a provider by changing the parser to accept arbitrary JSON or guessing at fields. Validate a permitted live response, add synthetic fixtures, define freshness/empty semantics and implement separate source health first. DataQuoll keys and broker passwords must never appear in test samples, source, logs or exports.
+
+## Bundled dashboard cards
+
+The browser module is `frontend/western-australia-bushfire-cards.js`; it has no build step or external runtime dependencies. Run `node --check frontend/western-australia-bushfire-cards.js` and `node --test tests/test_cards.mjs` with Node 22 or newer. The tests use a lightweight DOM harness and do not constitute a browser or live Home Assistant acceptance test. Verify the card picker, visual editor, light/dark themes, mobile widths and unavailable transitions in Home Assistant before promoting the experimental card pack. The add-on packages a matching copy under `wa_bushfire_monitor/wa_bushfire_monitor/cards/`; update both copies together. A test enforces equality. Resource cache keys are derived from the bundled file hash. Installer tests cover idempotence, upgrades, duplicate migration, YAML handling, access failures and secret redaction.
+
+## Combined installation smoke test
+
+With the isolated broker/network above running, execute `tests/cards_smoke.py` in each built image, add `--network-alias supervisor`, and mount the tests directory as in the MQTT smoke command. Run architectures sequentially. This starts a simulated Supervisor WebSocket API inside the test container, then starts the real service twice. It checks authentication, bundled file installation, verified module registration, restart idempotence, MQTT connection, graceful shutdown and zero feed requests. It creates `/homeassistant` only inside the disposable container. This does not replace a real Supervisor/HAOS pilot.

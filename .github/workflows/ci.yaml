@@ -1,0 +1,51 @@
+name: Validate and build (no publishing)
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: python -m pip install -r requirements-dev.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --test tests/test_cards.mjs
+      - run: ruff check .
+      - run: python -m pytest -q
+  container:
+    needs: tests
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - platform: linux/arm64
+            arch: aarch64
+          - platform: linux/amd64
+            arch: amd64
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: wa_bushfire_monitor
+          platforms: ${{ matrix.platform }}
+          build-args: |
+            BUILD_ARCH=${{ matrix.arch }}
+            BUILD_VERSION=0.4.0
+          load: true
+          push: false
+          tags: wa-bushfire-monitor:test
+      - run: docker run --rm --platform ${{ matrix.platform }} wa-bushfire-monitor:test python -m wa_bushfire_monitor --help

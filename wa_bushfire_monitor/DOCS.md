@@ -112,3 +112,9 @@ For an easier routine export, enable `export_daily`. The first maintenance pass 
 - **Upgrade:** back up first, keep the same add-on identity and `/data`, install the new version and verify MQTT discovery. Schema version 1 is supported; newer unknown DB versions are rejected. Do not downgrade a database without a compatible backup.
 
 For the theatre pilot, confirm coordinates, the applicable fire district and local government, then compare at least one day of snapshots against official information. Test an internet outage, broker restart and host reboot. Unknown or unavailable states should prompt a manual official check; they should never automatically reopen a venue or cancel a closure.
+
+## Bundled dashboard cards
+
+Version 0.4.0 includes six reusable cards. Leave `dashboard_cards: true`, start the add-on and check **Cards for your dashboards** in Open Web UI. Reload Home Assistant, then use **Edit dashboard → Add card → Western Australia**. Choose the sensor for each card. See [card instructions](../docs/CARDS.md).
+
+The add-on mounts Home Assistant configuration at `/homeassistant` with write access, writes only its own `www/wa-bushfire-monitor/` files, and registers the module through the internal API. It does not edit dashboard layouts or internal storage files. A newly created `www` folder needs a one-time Home Assistant restart. YAML-managed resources require the entry displayed in Open Web UI. Disabling installation leaves existing files/resources intact. Save Configuration changes and restart the add-on to apply this option.

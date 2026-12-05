@@ -1,4 +1,7 @@
 configuration:
+  dashboard_cards:
+    name: Install bundled dashboard cards
+    description: Automatically install and update the six dashboard cards in Home Assistant. Uses the Home Assistant configuration-folder mount and resource API. Reload your browser after installation. Turning this off leaves existing cards in place. Save and restart after changing this option.
   location_name:
     name: Location name
     description: Display name for this monitoring location in Home Assistant.

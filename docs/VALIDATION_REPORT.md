@@ -1,51 +1,25 @@
 # Local validation report
 
-Date: **5 December 2026, Australia/Perth**. Release: **0.3.0 experimental**.
+Date: **5 December 2026, Australia/Perth**. Release: **0.4.0 experimental**.
 
-## Automatic MQTT setup
+## Combined add-on and dashboard cards
 
-Both release images were run against a simulated Supervisor HTTP service and a real authenticated Mosquitto 2.0.22 broker. The actual monitor process started with no coordinates or broker credentials. An initial HTTP 503 did not stop the service. After the broker service became available, the monitor retried after 60 seconds, obtained the synthetic credentials, connected and published MQTT discovery without a restart.
-
-The test verified no credentials in options, status, logs or SQLite discovery metadata, no generated site override file, graceful termination and zero external feed attempts during the startup cooldown. The simulated endpoint checked the request path and bearer token. This validates the application path but does not replace a real Supervisor/HAOS installation test.
+The runtime image includes all six card types. Both ARM64 and AMD64 images passed a combined startup test against a simulated Supervisor WebSocket API and a real Mosquitto broker. The actual service authenticated, copied the bundled module, registered and verified a JavaScript module resource, connected to MQTT, stopped gracefully, and restarted without duplicate registration. No Emergency WA requests were made during these checks.
 
 ## Automated checks
 
-| Check | Result |
-|---|---|
-| Python unit/regression suite | **119 passed**, Python 3.14.6 |
-| Ruff lint and browser JavaScript syntax | Passed |
-| ARM64 and AMD64 Docker builds | Passed |
-| Automatic authenticated MQTT setup | Passed on both architectures |
-| Missing service → delayed recovery without restart | Passed on both architectures |
-| Existing manual MQTT service smoke | Passed on both architectures |
-| Discovery, Home Assistant birth, broker disconnect/reconnect | Passed on both architectures |
-| Live per-area discovery and obsolete entity cleanup | Passed on both architectures |
-| Per-entity availability, non-retained state, shutdown and Last Will | Passed on both architectures |
-| Changed service credentials after disconnection | Passed with injected service responses/publisher in unit test |
-| Manual override precedence and explicit manual mode | Passed in unit tests |
-| Internal API validation, bounded response, no redirect/proxy, TLS/protocol selection | Passed in unit tests |
-| Connection-status API authentication and credential exclusion | Passed |
-| JSON/YAML, local documentation links and ZIP integrity | Passed during packaging |
+- **133 Python tests passed** in the ARM64 container with Python 3.14.6 and pytest 9.0.2.
+- **7 JavaScript card tests passed**, using a lightweight DOM harness.
+- Ruff and setup-page JavaScript syntax checks passed.
+- Both architecture Docker builds and combined startup tests passed.
+- Installer tests cover atomic writes, matching bundled source, idempotence, content-hash upgrades, legacy migration, duplicate cleanup limited to owned local paths, symbolic-link rejection, missing mount/API, retry recovery, disabled installation, YAML resources, verified registration and credential redaction.
+- Ingress card-status tests cover authenticated access and rejection without identity.
+- Archive packaging validates local documentation links, JSON/YAML, ZIP integrity and exclusion of local secrets/data.
 
-## Build identities
+## Limits and remaining pilot checks
 
-Base manifest: `python:3.14.6-alpine3.24@sha256:26730869004e2b9c4b9ad09cab8625e81d256d1ce97e72df5520e806b1709f92`.
+The WebSocket API is simulated; actual Supervisor permissions, HAOS mounting, browser resource loading, the Add card picker, visual editor and visual appearance require a real Home Assistant pilot. The card tests are not a browser rendering test. ARM64 testing was local Docker, not a physical Raspberry Pi 5 deployment. First-time creation of Home Assistant's `www` folder requires one Home Assistant restart. YAML-managed resources require the resource entry shown by Open Web UI.
 
-- Local ARM64 image: `sha256:a293c7506021f50db60d80b92d73c92fb0e03ce9d4a7bd7db29bc71f6d13d8b8`
-- Local AMD64 image: `sha256:f7817a4e5546bebea136136f5f1ccd87aacafb2756fd7ecc941a57df7fd56ba0`
+The five official Emergency WA feeds retain their previously validated formats and documented limitations; no new live feed validation was performed for this packaging change. See [feed validation](FEED_VALIDATION.md). Numeric FBI, optional Weather Chaser/BOM observations and DataQuoll remain unvalidated/inactive; see [optional providers](OPTIONAL_PROVIDERS.md). Missing, stale and zero readings retain their distinct meanings.
 
-These are locally tested images, not public registry releases.
-
-## Feed validation and earlier UI checks
-
-No new provider requests were made for this release. The five Emergency WA endpoints were validated earlier on the same day; [feed evidence](FEED_VALIDATION.md) records response hashes, actual formats and limitations. CAP expiry contradictions remain unknown; no ban declaration remains unavailable rather than false. Optional Weather Chaser, BOM observations and DataQuoll integrations remain inactive and unvalidated for runtime use.
-
-The setup page's search, multi-selection, synthetic location import and persistence were manually tested for 0.2.0. See the [previous report](VALIDATION_0_2_0.md). The user subsequently reported that 0.2.0 starts and the searchable page works on their installation.
-
-## Remaining limitations
-
-- Automatic MQTT service registration and credentials have not yet been tested against the user's real Supervisor, nor has the new release been installed on a physical Raspberry Pi 5. No changes were made to their Home Assistant instance.
-- The new connection-status panel has HTTP/unit and JavaScript syntax checks, but its visual browser check was blocked by automatic approval review because the browser tool's usage limit was reached. No substitute browser automation was used.
-- TLS negotiation and live broker credential rotation were not exercised end-to-end; response selection and rotation logic were tested with mocks. Existing TLS certificate verification remains enabled.
-- Home Assistant must already have a broker provider such as Mosquitto. The add-on does not install it or silently configure Home Assistant's MQTT integration; the user may need to confirm that discovered integration once.
-- GitHub CI and public distribution have not been run by this agent. Publication still requires approval.
+Earlier MQTT service-discovery validation is recorded in [0.3.0 validation](VALIDATION_0_3_0.md). No external publication was performed.

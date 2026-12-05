@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 — 2026-12-05
+
+- Bundled six reusable dashboard cards with visual sensor selection in the add-on.
+- Automatically install and register cards at startup, with content-based updates and legacy resource migration.
+- Added installer status and YAML-resource guidance in Open Web UI.
+- Added scoped configuration-folder access, atomic card writes and retry isolation from monitoring.
+- Added installer regression tests and card behaviour tests.
+
 ## 0.3.0 — 2026-12-05
 
 - Added automatic MQTT setup through Home Assistant's registered broker service, with credentials held only in memory.

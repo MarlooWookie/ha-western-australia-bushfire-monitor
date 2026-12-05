@@ -99,3 +99,17 @@ async function updateConnection() {
 }
 updateConnection();
 setInterval(updateConnection, 15000);
+
+async function updateCards() {
+  try {
+    const cards = await api("api/cards");
+    byId("cards-status").textContent = cards.message;
+    const resource = byId("cards-resource");
+    resource.hidden = cards.state !== "yaml";
+    resource.textContent = cards.state === "yaml" ? `- url: ${cards.resource_url}\n  type: module` : "";
+  } catch (error) {
+    byId("cards-status").textContent = "Cannot check card installation. Reopen this page from Home Assistant to try again.";
+  }
+}
+updateCards();
+setInterval(updateCards, 15000);

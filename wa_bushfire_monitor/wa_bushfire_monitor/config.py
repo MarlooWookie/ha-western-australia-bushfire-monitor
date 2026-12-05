@@ -37,6 +37,7 @@ class Config:
     retain_raw: bool = True
     export_daily: bool = False
     mqtt_mode: str = "auto"
+    dashboard_cards: bool = True
     mqtt_host: str = "core-mosquitto"
     mqtt_port: int = 1883
     mqtt_username: str = field(default="", repr=False)
@@ -92,7 +93,7 @@ class Config:
         allowed = {"Bushfire", "Fire", "Report of Smoke", "Burn Off", "Structure Fire", "Vehicle Fire"}
         if not cfg.incident_types or not set(cfg.incident_types) <= allowed:
             raise ValueError("Invalid incident_types")
-        for name in ("mqtt_tls", "retain_raw", "export_daily"):
+        for name in ("mqtt_tls", "retain_raw", "export_daily", "dashboard_cards"):
             if type(getattr(cfg, name)) is not bool:
                 raise ValueError(f"Invalid {name}")
         for name in (
