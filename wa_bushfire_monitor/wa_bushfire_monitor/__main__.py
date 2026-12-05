@@ -1,0 +1,140 @@
+"""Service, offline feed inspection, and local data export commands."""
+
+import argparse
+from datetime import datetime, timedelta
+import fcntl
+import json
+import logging
+import os
+from pathlib import Path
+import signal
+import sys
+from threading import Event
+import time
+
+from .collector import Collector
+from .config import Config, FEEDS
+from .metrics import PERTH, derive
+from .mqtt import Publisher
+from .parsers import parse
+from .storage import Store
+
+LOG = logging.getLogger(__name__)
+
+
+def run(args):
+    os.umask(0o077)
+    config = Config.from_dict(json.loads(Path(args.options).read_text()))
+    Path(args.database).parent.mkdir(parents=True, exist_ok=True)
+    with Path(args.database + ".lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise ValueError("A collector already uses this database") from None
+        store = Store(args.database)
+        store.startup(time.time())
+        publisher = Publisher(config, store)
+        collector = Collector(config, store)
+        stop = Event()
+        for signum in (signal.SIGTERM, signal.SIGINT):
+            signal.signal(signum, lambda *_: stop.set())
+        publisher.start()
+        last_publish, last_maintenance = 0, 0
+        LOG.info("Collector started; initial five-minute feed cooldown is active")
+        try:
+            while not stop.is_set():
+                changed = False
+                for source in FEEDS:
+                    if stop.is_set():
+                        break
+                    changed = collector.poll(source) or changed
+                    # Refresh availability between requests even when a provider is slow.
+                    if time.monotonic() - last_publish >= 30 or publisher.resync.is_set():
+                        publish_status(config, store, publisher, args.database)
+                        last_publish = time.monotonic()
+                if changed:
+                    publish_status(config, store, publisher, args.database)
+                    last_publish = time.monotonic()
+                if time.monotonic() - last_maintenance >= 3600:
+                    maintenance(config, store, args.export_directory)
+                    last_maintenance = time.monotonic()
+                stop.wait(1)
+        finally:
+            publisher.stop()
+            store.close()
+
+
+def publish_status(config, store, publisher, database):
+    state = derive(config, store, time.time())
+    path = Path(database).with_name("status.json")
+    temp = path.with_suffix(".tmp")
+    temp.write_text(json.dumps(state, indent=2, allow_nan=False))
+    temp.replace(path)
+    publisher.publish(state)
+
+
+def maintenance(config, store, export_directory):
+    if config.export_daily:
+        today = datetime.now(PERTH).date()
+        if store.metadata("last_export_date") != today.isoformat():
+            target = Path(export_directory)
+            target.mkdir(parents=True, exist_ok=True)
+            since = datetime.combine(today - timedelta(days=1), datetime.min.time(), PERTH).timestamp()
+            for table in ("snapshots", "attempts"):
+                path = target / f"{today.isoformat()}-{table}.csv"
+                if not path.exists():
+                    temporary = path.with_suffix(".tmp")
+                    temporary.unlink(missing_ok=True)
+                    store.export(temporary, table, since)
+                    temporary.replace(path)
+            store.metadata("last_export_date", today.isoformat())
+    store.prune(time.time() - config.retention_days * 86400)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="WA Bushfire Monitor")
+    commands = parser.add_subparsers(dest="command", required=True)
+    service = commands.add_parser("run")
+    service.add_argument("--options", default="/data/options.json")
+    service.add_argument("--database", default="/data/monitor.sqlite3")
+    service.add_argument("--export-directory", default="/share/wa-bushfire-monitor")
+    inspect = commands.add_parser("inspect", help="Parse a local feed file without network access")
+    inspect.add_argument("source", choices=FEEDS)
+    inspect.add_argument("file")
+    for name in ("export", "backup"):
+        sub = commands.add_parser(name)
+        sub.add_argument("--database", default="/data/monitor.sqlite3")
+        sub.add_argument("--output", required=True)
+        if name == "export":
+            sub.add_argument("--table", choices=("snapshots", "attempts"), default="snapshots")
+            sub.add_argument("--since", type=float, default=0, help="UTC Unix timestamp, inclusive")
+    args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    try:
+        if args.command == "run":
+            run(args)
+        elif args.command == "inspect":
+            print(json.dumps(parse(args.source, Path(args.file).read_bytes()), indent=2, allow_nan=False))
+        else:
+            os.umask(0o077)
+            if not Path(args.database).is_file():
+                raise ValueError("Database does not exist")
+            store = Store(args.database)
+            try:
+                if args.command == "export":
+                    store.export(args.output, args.table, args.since)
+                else:
+                    store.backup(args.output)
+            finally:
+                store.close()
+    except (ValueError, TypeError, OSError, json.JSONDecodeError) as error:
+        # Do not include option contents, paths, credentials or downloaded text.
+        LOG.error(
+            "Unable to complete %s (%s); check configuration, input and permissions", args.command, type(error).__name__
+        )
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

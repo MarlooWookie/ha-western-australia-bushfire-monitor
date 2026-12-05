@@ -1,0 +1,57 @@
+configuration:
+  location_name:
+    name: Location name
+    description: Display name for this monitoring location in Home Assistant.
+  instance_id:
+    name: Stable device identifier
+    description: Unique lowercase identifier on your MQTT broker. Keep it unchanged after installation.
+  latitude:
+    name: Latitude
+    description: Your actual decimal latitude; south is negative. Required.
+  longitude:
+    name: Longitude
+    description: Your actual decimal longitude. Required.
+  radii_km:
+    name: Incident distance thresholds (km)
+    description: One to eight distinct radii between 0.1 and 500 km.
+  fire_district:
+    name: Fire weather district
+    description: Exact official district name. Blank leaves rating entities unavailable.
+  local_government:
+    name: Local government
+    description: Full official name, for example Shire of Mundaring. Blank leaves fire-ban matching unavailable.
+  incident_types:
+    name: Included incident types
+    description: Categories included in distances and counts. Warnings are evaluated separately.
+  poll_seconds:
+    name: Feed check interval (seconds)
+    description: At least 300 seconds per feed. Default 600. Provider backoff may extend it.
+  stale_seconds:
+    name: Stale data threshold (seconds)
+    description: At least twice the check interval. Old data becomes unavailable.
+  retention_days:
+    name: History retention (days)
+    description: Retain collection attempts and snapshots for this period. Current snapshots remain for diagnosis.
+  retain_raw:
+    name: Keep original feed responses
+    description: Store compressed original XML for auditing, with duplicate bodies stored once.
+  export_daily:
+    name: Export recent history daily
+    description: Write recent CSV exports to share/wa-bushfire-monitor. Export files need manual archiving.
+  mqtt_host:
+    name: MQTT broker host
+    description: Usually core-mosquitto for the Mosquitto add-on.
+  mqtt_port:
+    name: MQTT broker port
+    description: Usually 1883 internally, or 8883 with TLS.
+  mqtt_username:
+    name: MQTT username
+  mqtt_password:
+    name: MQTT password
+    description: Stored only in local add-on options. Never include it in source or issue reports.
+  mqtt_tls:
+    name: Use MQTT TLS
+    description: Verify the broker certificate using the system trust store. Set the matching broker port.
+  discovery_prefix:
+    name: Home Assistant discovery prefix
+    description: Must match the Home Assistant MQTT integration. Usually homeassistant.

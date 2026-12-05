@@ -1,0 +1,4 @@
+-r wa_bushfire_monitor/requirements.txt
+pytest==9.0.2
+PyYAML==6.0.3
+ruff==0.14.8

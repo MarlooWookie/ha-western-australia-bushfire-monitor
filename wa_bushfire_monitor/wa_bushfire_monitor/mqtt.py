@@ -1,0 +1,142 @@
+"""MQTT discovery with per-entity availability and expiring, non-retained state."""
+
+import json
+import logging
+from threading import Event
+
+import paho.mqtt.client as mqtt
+
+from . import __version__
+from .config import FEEDS
+from .metrics import radius_key
+
+LOG = logging.getLogger(__name__)
+
+
+def entities(config):
+    definitions = {
+        "nearest_incident_km": ("Nearest listed incident", "sensor", "km"),
+        "warning_area": ("Inside listed bushfire warning area", "binary_sensor", None),
+        "warning_level": ("Listed bushfire warning level", "sensor", None),
+        "cap_warning_area": ("Inside CAP bushfire warning area", "binary_sensor", None),
+        "fire_danger_today": ("Fire danger today", "sensor", None),
+        "fire_danger_tomorrow": ("Fire danger tomorrow", "sensor", None),
+        "total_fire_ban": ("Total fire ban listed today", "binary_sensor", None),
+        "collector_health": ("Collector health", "sensor", None),
+    }
+    definitions.update(
+        {radius_key(r): (f"Listed incidents within {r:g} km", "sensor", "incidents") for r in config.radii_km}
+    )
+    definitions.update({f"{s}_health": (f"{s.replace('_', ' ').title()} feed health", "sensor", None) for s in FEEDS})
+    return definitions
+
+
+def discovery(config):
+    base = f"wa_bushfire/{config.instance_id}"
+    result = {}
+    for key, (name, component, unit) in entities(config).items():
+        payload = {
+            "name": name,
+            "unique_id": f"{config.instance_id}_{key}",
+            "state_topic": f"{base}/state",
+            "value_template": "{{ value_json.values." + key + " }}",
+            "availability": [{"topic": f"{base}/availability"}, {"topic": f"{base}/{key}/availability"}],
+            "availability_mode": "all",
+            "expire_after": 120,
+            "device": {
+                "identifiers": [config.instance_id],
+                "name": config.location_name,
+                "manufacturer": "WA Bushfire Monitor community",
+                "model": "Emergency WA feed monitor",
+                "sw_version": __version__,
+            },
+            "origin": {"name": "WA Bushfire Monitor", "sw_version": __version__},
+            "json_attributes_topic": f"{base}/attributes",
+        }
+        if component == "binary_sensor":
+            payload.update(payload_on="ON", payload_off="OFF")
+            payload["value_template"] = "{{ 'ON' if value_json.values." + key + " == true else 'OFF' }}"
+        if unit:
+            payload["unit_of_measurement"] = unit
+        if key.endswith("health") or key == "cap_warning_area":
+            payload["entity_category"] = "diagnostic"
+        result[f"{config.discovery_prefix}/{component}/{config.instance_id}/{key}/config"] = payload
+    return result
+
+
+class Publisher:
+    def __init__(self, config, store):
+        self.config, self.store = config, store
+        self.base = f"wa_bushfire/{config.instance_id}"
+        self.connected, self.resync = Event(), Event()
+        self.client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"{config.instance_id}_collector")
+        self.client.max_queued_messages_set(200)
+        self.client.reconnect_delay_set(min_delay=5, max_delay=120)
+        if config.mqtt_username:
+            self.client.username_pw_set(config.mqtt_username, config.mqtt_password)
+        if config.mqtt_tls:
+            self.client.tls_set()  # OS trust store; certificate and hostname verification stay enabled.
+        self.client.will_set(f"{self.base}/availability", "offline", qos=1, retain=True)
+        self.client.on_connect = self._connect
+        self.client.on_disconnect = self._disconnect
+        self.client.on_message = self._message
+
+    def _connect(self, client, userdata, flags, reason_code, properties):
+        if reason_code.is_failure:
+            LOG.warning("MQTT connection rejected")
+            return
+        client.subscribe(f"{self.config.discovery_prefix}/status", qos=1)
+        self.connected.set()
+        self.resync.set()
+
+    def _disconnect(self, client, userdata, flags, reason_code, properties):
+        self.connected.clear()
+
+    def _message(self, client, userdata, message):
+        if message.payload == b"online":
+            self.resync.set()
+
+    def start(self):
+        self.client.connect_async(self.config.mqtt_host, self.config.mqtt_port, keepalive=30)
+        self.client.loop_start()
+
+    def _send(self, topic, payload, retain=False):
+        info = self.client.publish(topic, payload, qos=1, retain=retain)
+        if info.rc != mqtt.MQTT_ERR_SUCCESS:
+            raise ConnectionError("MQTT publish not queued")
+        info.wait_for_publish(timeout=5)
+        if not info.is_published():
+            raise ConnectionError("MQTT publish not acknowledged")
+
+    def publish(self, state):
+        if not self.connected.is_set():
+            return
+        try:
+            if self.resync.is_set():
+                self._send(f"{self.base}/availability", "offline", True)
+                configs = discovery(self.config)
+                previous = self.store.metadata("mqtt_discovery") or {"topics": [], "base": self.base}
+                if previous["base"] != self.base:
+                    self._send(previous["base"] + "/availability", "offline", True)
+                for topic in set(previous["topics"]) - set(configs):
+                    self._send(topic, "", True)
+                for topic, payload in configs.items():
+                    self._send(topic, json.dumps(payload), True)
+                self.store.metadata("mqtt_discovery", {"topics": list(configs), "base": self.base})
+                self.resync.clear()
+            for key, value in state["values"].items():
+                self._send(f"{self.base}/{key}/availability", "offline" if value is None else "online", True)
+            self._send(f"{self.base}/attributes", json.dumps({k: v for k, v in state.items() if k != "values"}))
+            self._send(f"{self.base}/state", json.dumps(state, allow_nan=False))
+            self._send(f"{self.base}/availability", "online", True)
+        except (ConnectionError, RuntimeError, ValueError):
+            LOG.warning("MQTT publish incomplete; discovery will retry on the next cycle")
+            self.resync.set()
+
+    def stop(self):
+        try:
+            if self.connected.is_set():
+                self._send(f"{self.base}/availability", "offline", True)
+        finally:
+            self.client.disconnect()
+            self.client.loop_stop()

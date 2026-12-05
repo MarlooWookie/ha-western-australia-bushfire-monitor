@@ -1,0 +1,21 @@
+{
+  "location_name": "Theatre bushfire monitoring",
+  "instance_id": "theatre_bushfire",
+  "latitude": null,
+  "longitude": null,
+  "radii_km": [5, 10, 20],
+  "fire_district": "Swan Inland North",
+  "local_government": "Shire of Mundaring",
+  "incident_types": ["Bushfire", "Fire", "Report of Smoke"],
+  "poll_seconds": 600,
+  "stale_seconds": 1800,
+  "retention_days": 365,
+  "retain_raw": true,
+  "export_daily": true,
+  "mqtt_host": "core-mosquitto",
+  "mqtt_port": 1883,
+  "mqtt_username": "",
+  "mqtt_password": "",
+  "mqtt_tls": false,
+  "discovery_prefix": "homeassistant"
+}

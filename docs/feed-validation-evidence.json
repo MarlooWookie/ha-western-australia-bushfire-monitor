@@ -1,0 +1,51 @@
+{
+  "checked_date_awst": "2026-12-05",
+  "method": "One direct HTTPS GET per feed; all later parser checks used saved local responses. Raw provider content is not redistributed.",
+  "responses": [
+    {
+      "source": "capau",
+      "sha256": "79f26898ac9bdebee24cd45b294b09eafd9b83ae454c4e9034ae255efd639b3f",
+      "bytes": 50291,
+      "http_status": "HTTP/2 200",
+      "content_type": "application/xml",
+      "http_date": "Sat, 05 Dec 2026 04:34:10 GMT",
+      "root": "{urn:oasis:names:tc:emergency:EDXL:DE:1.0}EDXLDistribution"
+    },
+    {
+      "source": "fire-danger-ratings",
+      "sha256": "e33b2231d36db5e167d622b8b4761a9cc51cae8a7d40ea7225e705bfed8f3847",
+      "bytes": 6398,
+      "http_status": "HTTP/2 200",
+      "content_type": "application/xml",
+      "http_date": "Sat, 05 Dec 2026 04:38:20 GMT",
+      "root": "rss"
+    },
+    {
+      "source": "incidents",
+      "sha256": "a72259f805f4549030265a3cc71799b98fb209a5e61f8e38d29a0416d24a4c9c",
+      "bytes": 45016,
+      "http_status": "HTTP/2 200",
+      "content_type": "application/xml",
+      "http_date": "Sat, 05 Dec 2026 04:34:14 GMT",
+      "root": "rss"
+    },
+    {
+      "source": "total-fire-bans",
+      "sha256": "ea895ed267a9f308d98fa693b0c57ea24189ab48db638a0df6948410d88757b8",
+      "bytes": 4228,
+      "http_status": "HTTP/2 200",
+      "content_type": "application/xml",
+      "http_date": "Sat, 05 Dec 2026 04:38:20 GMT",
+      "root": "rss"
+    },
+    {
+      "source": "warnings",
+      "sha256": "c42e8b0b5933fa4894c8a00bb55691d03b5237ca6a4326a9ac2d949d74b13b08",
+      "bytes": 101896,
+      "http_status": "HTTP/2 200",
+      "content_type": "application/xml",
+      "http_date": "Sat, 05 Dec 2026 04:34:55 GMT",
+      "root": "rss"
+    }
+  ]
+}

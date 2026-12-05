@@ -1,0 +1,20 @@
+# Example only. Select the actual entity IDs from your MQTT device page.
+# Names vary with location_name, HA entity naming and prior installations.
+# Do not replace unavailable values with zero/off in templates or automations.
+type: vertical-stack
+cards:
+  - type: markdown
+    content: >-
+      Supplementary monitoring. Unknown is not an all-clear.
+      Check [Emergency WA](https://www.emergency.wa.gov.au/) for current official information.
+  - type: entities
+    title: WA bushfire monitoring
+    entities:
+      - sensor.wa_bushfire_monitor_collector_health
+      - sensor.wa_bushfire_monitor_fire_danger_today
+      - sensor.wa_bushfire_monitor_fire_danger_tomorrow
+      - binary_sensor.wa_bushfire_monitor_total_fire_ban_listed_today
+      - binary_sensor.wa_bushfire_monitor_inside_listed_bushfire_warning_area
+      - sensor.wa_bushfire_monitor_listed_bushfire_warning_level
+      - sensor.wa_bushfire_monitor_listed_incidents_within_5_km
+      - sensor.wa_bushfire_monitor_nearest_listed_incident

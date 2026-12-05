@@ -1,0 +1,120 @@
+"""One request per scheduled attempt, with durable throttling and no redirects."""
+
+from dataclasses import dataclass
+from email.utils import parsedate_to_datetime
+import logging
+import time
+import urllib.error
+import urllib.request
+
+from . import __version__
+from .config import FEEDS, MAX_BYTES
+from .parsers import parse
+
+LOG = logging.getLogger(__name__)
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+@dataclass
+class Response:
+    status: int
+    headers: dict
+    body: bytes
+
+
+def fetch(url):
+    request = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": f"WA-Bushfire-Monitor/{__version__} (Home Assistant; designated feeds)",
+            "Accept": "application/xml, application/rss+xml, text/xml",
+            "Accept-Encoding": "identity",
+        },
+    )
+    opener = urllib.request.build_opener(NoRedirect())
+    try:
+        response = opener.open(request, timeout=20)
+    except urllib.error.HTTPError as error:
+        with error:
+            return Response(error.code, {k.lower(): v for k, v in error.headers.items()}, b"")
+    with response:
+        headers = {k.lower(): v for k, v in response.headers.items()}
+        if int(headers.get("content-length", "0")) > MAX_BYTES:
+            raise ValueError("Response too large")
+        data = bytearray()
+        deadline = time.monotonic() + 30
+        while True:
+            if time.monotonic() > deadline:
+                raise TimeoutError("Response deadline exceeded")
+            chunk = response.read1(min(65536, MAX_BYTES + 1 - len(data)))
+            if not chunk:
+                break
+            data.extend(chunk)
+            if len(data) > MAX_BYTES:
+                raise ValueError("Response too large")
+        return Response(response.status, headers, bytes(data))
+
+
+def retry_delay(value, now):
+    if not value:
+        return 0
+    try:
+        return max(0, int(value))
+    except ValueError:
+        try:
+            return max(0, parsedate_to_datetime(value).timestamp() - now)
+        except (ValueError, TypeError, OverflowError):
+            return 0
+
+
+class Collector:
+    def __init__(self, config, store, transport=fetch, clock=time.time, monotonic=time.monotonic):
+        self.config, self.store, self.transport, self.clock = config, store, transport, clock
+        self.monotonic = monotonic
+        self.next_monotonic = {}
+
+    def poll(self, source):
+        if self.monotonic() < self.next_monotonic.get(source, 0):
+            return False
+        attempt = self.store.reserve(source, self.clock())
+        if attempt is None:
+            return False
+        response, payload, body, error = None, None, None, None
+        try:
+            response = self.transport(FEEDS[source])
+            if response.status != 200:
+                error = f"http_{response.status}"
+            else:
+                body = response.body
+                payload = parse(source, body)
+                if payload["source_time"] is not None and payload["source_time"] > self.clock() + 120:
+                    payload, error = None, "future_source_timestamp"
+        except Exception as exc:
+            # Never persist exception strings, which can contain URLs or credentials.
+            error = "parse_error" if response is not None else "transport_error"
+            LOG.warning("%s: %s (%s)", source, error, type(exc).__name__)
+        now = self.clock()
+        delay = self.config.poll_seconds
+        if error:
+            failures = self.store.state(source)["failures"]
+            delay = max(delay, min(86400, 300 * 2 ** min(8, failures + 1)))
+        if response:
+            delay = max(delay, retry_delay(response.headers.get("retry-after"), now))
+        self.store.finish(
+            attempt,
+            source,
+            now,
+            delay,
+            payload=payload,
+            body=body,
+            status=response.status if response else None,
+            error=error,
+            retain_raw=self.config.retain_raw,
+        )
+        self.next_monotonic[source] = self.monotonic() + max(300, delay)
+        LOG.info("%s: %s; next check in %.0fs", source, error or "collected", delay)
+        return True

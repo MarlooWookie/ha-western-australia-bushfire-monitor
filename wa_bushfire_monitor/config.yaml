@@ -1,0 +1,57 @@
+name: WA Bushfire Monitor
+version: "0.1.0"
+slug: wa_bushfire_monitor
+description: Local Emergency WA monitoring, MQTT sensors and historical snapshots
+arch:
+  - aarch64
+  - amd64
+startup: application
+boot: auto
+init: true
+stage: experimental
+timeout: 120
+map:
+  - type: share
+    read_only: false
+options:
+  location_name: WA Bushfire Monitor
+  instance_id: wa_bushfire
+  latitude: null
+  longitude: null
+  radii_km: [5, 10, 20]
+  fire_district: ""
+  local_government: ""
+  incident_types: [Bushfire, Fire, Report of Smoke]
+  poll_seconds: 600
+  stale_seconds: 1800
+  retention_days: 365
+  retain_raw: true
+  export_daily: false
+  mqtt_host: core-mosquitto
+  mqtt_port: 1883
+  mqtt_username: ""
+  mqtt_password: ""
+  mqtt_tls: false
+  discovery_prefix: homeassistant
+schema:
+  location_name: str
+  instance_id: match(^[a-z0-9_]{1,40}$)
+  latitude: float(-90,90)
+  longitude: float(-180,180)
+  radii_km:
+    - float(0.1,500)
+  fire_district: str
+  local_government: str
+  incident_types:
+    - list(Bushfire|Fire|Report of Smoke|Burn Off|Structure Fire|Vehicle Fire)
+  poll_seconds: int(300,86400)
+  stale_seconds: int(600,172800)
+  retention_days: int(1,3650)
+  retain_raw: bool
+  export_daily: bool
+  mqtt_host: str
+  mqtt_port: port
+  mqtt_username: str
+  mqtt_password: password
+  mqtt_tls: bool
+  discovery_prefix: match(^[a-zA-Z0-9_-]+(/[a-zA-Z0-9_-]+)*$)
