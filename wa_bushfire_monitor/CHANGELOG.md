@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.2 — 2026-12-07
+
+- Redesigned all six dashboard cards with compact readings, meaningful icons, responsive text and tap-to-open details.
+- Added readable district, council, radius and feed choices; automatically select a single suitable sensor. Existing explicit selections and MQTT identities remain unchanged.
+- Added optional wide Fire Danger layout for today/tomorrow or five dates. Only published, validated ratings are shown; missing dates say Not issued and unavailable data stays unavailable.
+- Added five-day forecast attributes from the existing RSS snapshot without extra requests or entities. Two days have been observed in the live feed; five-day support is covered with synthetic tests.
+- Simplified the optional native dashboard example and installation instructions.
+
 ## 0.4.1 — 2026-12-06
 
 - Fixed MQTT template dictionary-method collision causing blank sensor states; all sensors now use explicit dictionary lookup.

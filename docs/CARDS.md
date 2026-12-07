@@ -1,64 +1,63 @@
 # Western Australia dashboard cards
 
-Bundled with add-on **0.4.0**, experimental. These are six reusable custom cards in Home Assistant's **Add card** picker, with visual sensor selectors. Add any combination to your own dashboards. Each copy can use a different district, council, radius or forecast day. No full-dashboard template or YAML editing is required after resource installation.
+Bundled with add-on **0.4.2**, experimental. Six reusable cards for your own dashboards; no separate repository, HACS installation or runtime dependencies.
 
-The cards use the monitor's existing MQTT sensors. They make no feed requests and contain no credentials, external scripts or package dependencies. They follow Home Assistant's theme and offer sensor details and an Emergency WA link.
+## Add a card
 
-## Install with the add-on
+1. Update/start the add-on with **Install dashboard cards** enabled.
+2. Check **Cards for your dashboards** in **Open Web UI**. Installation and resource registration are automatic. Temporary API failures are retried.
+3. If Home Assistant's `www` directory was created for the first time, restart Home Assistant once. Otherwise reload the browser or Companion app.
+4. Open your dashboard → **Edit dashboard → Add card** and search **Western Australia**.
+5. Choose a card. A single suitable source is selected automatically. If there are several choices, select a readable district, council, radius or feed from the editor dropdown.
 
-The six cards are included in add-on **0.4.0**. No separate download, repository or HACS installation is needed.
+You do not need to find an entity ID. Fire danger defaults to Today when only one district is available. Monitoring defaults to overall collector health. Existing saved selections are preserved. Several installations or districts require an explicit choice.
 
-1. Install or update the add-on, then start it. Leave **Install dashboard cards** enabled in Configuration.
-2. Open **Open Web UI** and check **Cards for your dashboards**. The installer copies the bundled module and registers it with Home Assistant automatically. Temporary API failures are retried without stopping monitoring.
-3. If this is the first time Home Assistant's `www` folder has been created, restart Home Assistant once so it can serve the file. Open Web UI includes a reminder.
-4. Reload Home Assistant in each browser or Companion app. Open your dashboard → **Edit dashboard → Add card**, then search **Western Australia**.
-5. Choose a card and select its sensor. Repeat for each district, council, forecast day or radius you want to display.
+| Card | Shows | Editor choice |
+|---|---|---|
+| Fire danger | Issued category and district | District and day |
+| Total Fire Ban | Declared, Not confirmed or Unavailable | Council |
+| Bushfire warning | Warning level, None listed or Unavailable | Location |
+| Incidents | Listed incident count | Radius |
+| Nearest incident | Distance in kilometres | Location |
+| Monitoring | Collection status and a short issue when available | Feed |
 
-The add-on needs writable access to Home Assistant's configuration folder. It writes its card module and lock file only under `www/wa-bushfire-monitor/`, and registers resources using Home Assistant's API. It does not edit dashboard layouts, `configuration.yaml` or internal `.storage` files.
+Tap a reading for sensor details. The small external-link icon opens Emergency WA on the hazard cards. Icons, colour and text work together; colour is never the only indicator. Cards follow Home Assistant's theme.
 
-### YAML-managed resources
+## Wide Fire Danger card
 
-If you explicitly manage dashboard resources in YAML, the file is still installed automatically. Open Web UI shows the exact resource entry to add to your existing `lovelace.resources` list. Reload resources after saving. Do not register the file twice. A newly created `www` folder still needs a one-time Home Assistant restart.
+In the card editor choose **Layout → Wide forecast**. Choose **Today and tomorrow** or **Five days — when published**. In Sections dashboards this requests the full 12-column width; Compact requests six columns. Dates wrap into additional rows on phones. Other dashboard layouts control the available width.
 
-## Available cards
+Five days means today plus the next four days, using Australia/Perth dates. Both today's and tomorrow's district sensors carry the same upcoming forecast attributes. The validated RSS response contained two days, not five. The card never generates ratings for absent dates and makes no additional feed requests.
 
-| Card picker entry | Sensor to select |
-|---|---|
-| Western Australia · Fire danger | A selected district's today **or** tomorrow fire danger sensor. Add one card for each district/day you want. |
-| Western Australia · Total Fire Ban | A council's ban binary sensor, or the combined selected-councils indicator. |
-| Western Australia · Bushfire warning | The listed bushfire warning **level** sensor, not the warning-area binary sensor. |
-| Western Australia · Nearby incidents | The listed incident count for your chosen radius. |
-| Western Australia · Nearest incident | The nearest listed incident distance sensor, in kilometres. |
-| Western Australia · Monitoring health | Collector health or a feed-health sensor. |
+- **No Rating**: the provider explicitly issued that category.
+- **Not issued**: the fresh, matched feed has no rating for that date.
+- **Unavailable**: the source, matching, parsing or selected sensor cannot provide a trustworthy value.
 
-The sensor selector searches Home Assistant entities. Use sensors belonging to the Bushfire Monitor device; unrelated sensors may share the same state values. The original sensor name stays visible below the reading so users can see which district, day, council or radius is selected. Give your sensor a descriptive name if you rename it in Home Assistant.
+An unavailable selected sensor withdraws all displayed forecast values. Forecast freshness is enforced by the monitor and MQTT availability. Extra missing dates do not degrade collector health beyond the existing today/tomorrow checks.
 
-A card starts with **Sensor not available** until you select a sensor. No real sensor is guessed for you, and no simulated reading is shown in the picker preview. Selecting a sensor creates a live preview.
+## Updates and troubleshooting
 
-## Meaning and limitations
+Update/start the add-on and reload each browser/device. Resource URLs receive a content hash automatically. Existing card types, entity IDs and explicit sensor choices remain valid; do not delete MQTT entities. The old `show_details` setting is accepted but no longer adds explanatory paragraphs.
 
-Fire danger categories have labelled colours. Missing/unavailable readings stay visibly unavailable, never zero or an all-clear. A ban is declared only for an `on` reading; `off` means **Ban not confirmed** because the monitor does not establish authoritative no-ban status. Zero incidents means none listed within that radius, not no risk. Distances refer to incident points, not fire edges. Passing monitoring checks describe data collection, not location safety.
+If the editor has no choices, wait for the updated add-on to publish its sensor attributes, then reopen the editor. New starts have a five-minute feed cooldown. If the card is missing from the picker, check installation status in Open Web UI. A new `www` folder may need a Home Assistant restart to resolve a 404.
 
-Cards display the selected sensor's state; source freshness and MQTT expiry are enforced by the monitor/integration, not independently recomputed in the browser. The card does not turn an unavailable sensor into a cached valid reading. Forecasts for multiple districts should use per-district sensors; the legacy generic forecast is unavailable when several districts are selected.
-
-## Update or troubleshoot
-
-- Update and start the add-on to update the bundled cards. UI-managed resource URLs receive a content hash automatically; YAML-managed resources need the updated entry shown in Open Web UI. Reload each browser/device. Existing dashboard configurations remain.
-- If cards are missing from the picker, check the installer status in Open Web UI. Its resource URL should serve JavaScript on your Home Assistant origin. If it returns 404 after creating `www`, restart Home Assistant once, then reload the browser.
-- If the card is present but has no data, check that its sensor exists and has a reading under the MQTT device. New monitor starts have a five-minute feed cooldown.
-- The card pack is experimental. Automated tests cover registration, state interpretation, card update behaviour and editor events using a lightweight DOM test harness. Appearance and editor integration on a running Home Assistant installation still require a pilot check; they have not been verified in a real frontend here.
-
-Manual YAML remains available, for example:
+For YAML-managed dashboard resources, add the exact resource entry shown in Open Web UI to your existing `lovelace.resources`. Do not register it twice. Manual card YAML is optional:
 
 ```yaml
 type: custom:western-australia-fire-danger
 entity: sensor.replace_with_your_district_today_sensor
-name: Fire danger today
-show_details: true
+view: forecast
+forecast_days: 2
 ```
 
-Other card types use the suffixes `fire-ban`, `bushfire-warning`, `nearby-incidents`, `nearest-incident` and `feed-health` after `custom:western-australia-`.
+Other card suffixes are `fire-ban`, `bushfire-warning`, `nearby-incidents`, `nearest-incident` and `feed-health` after `custom:western-australia-`.
 
-References: [Home Assistant resource registration](https://contributors.home-assistant.io/frontend/custom-ui/resources/) and [custom-card editor and picker](https://contributors.home-assistant.io/frontend/custom-ui/card-editor/).
+## Meaning and installation boundaries
 
-Disabling automatic installation or uninstalling the add-on leaves installed card files and resources in place so existing dashboards do not break. Remove those resources and `www/wa-bushfire-monitor/` manually only when no dashboards use them. Legacy manually installed resource registrations are migrated; the old file is left untouched. Include Home Assistant configuration in backups.
+Ban `off` is shown as **Not confirmed**, not an authoritative absence of a ban. Zero incidents means none listed within the chosen radius. Distance is to a reported incident point, not a fire edge. Monitoring status describes collection, not location safety. These explanations belong here and in sensor details rather than filling each card.
+
+The installer writes only under `www/wa-bushfire-monitor/` and registers resources through Home Assistant's API. It does not edit dashboards or `.storage`. Uninstalling leaves installed resources/files in place so dashboards do not break; remove them only after removing their cards. Include Home Assistant configuration in backups.
+
+Automated checks include real-browser light/dark and narrow-width previews with Home Assistant element stubs. The actual Home Assistant picker/editor and Sections resizing still need a pilot check on your installation.
+
+Design references: [native Tile card](https://www.home-assistant.io/dashboards/tile/), [Mushroom](https://github.com/piitaya/lovelace-mushroom), and [Home Assistant custom-card layout](https://contributors.home-assistant.io/frontend/custom-ui/card/). No third-party card code is bundled.

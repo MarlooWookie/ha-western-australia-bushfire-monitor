@@ -1,6 +1,6 @@
 # Local trial and publishing
 
-This update is prepared locally; **the 0.4.1 changes have not been committed, pushed or published by the assistant**. The included workflow runs checks and builds images with `push: false`; it has read-only repository permissions and no registry login.
+This update is prepared locally; **the 0.4.2 changes have not been committed, pushed or published by the assistant**. The included workflow runs checks and builds images with `push: false`; it has read-only repository permissions and no registry login.
 
 ## Before the first release
 

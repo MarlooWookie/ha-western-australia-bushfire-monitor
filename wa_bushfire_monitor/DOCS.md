@@ -128,3 +128,9 @@ Each fire danger sensor exposes `feed_items_received`, `ratings_parsed`, `availa
 An explicit provider “No Fire Danger Ratings” group maps to **No Rating** with `official_no_rating`. It is not used as a fallback. Missing district/day/issue timestamp, invalid rating, failed/stale sources and malformed feeds remain unavailable with a reason. Forecast dates come from the bulletin title, cross-checked against each rating group; today/tomorrow use Australia/Perth, independently of the publication day. District matching normalizes whitespace/case and explicit Fire Weather District labels; it never drops North/South/Coastal/Inland qualifiers or uses substring matching.
 
 CAP diagnostic counts count information blocks. The response checked on 6 December contained 14 blocks with expiry equal to issue time. `cap_expiry_anomaly_reasons` and `cap_expiry_examples` explain these cases. Such data cannot establish an active valid interval or an all-clear. RSS bushfire warnings and fire danger forecasts remain independent. See [investigation evidence](../docs/RATING_FIX_0_4_1.md).
+
+## Compact dashboard cards
+
+After updating, reload the Home Assistant browser/app. Search **Western Australia** in **Add card**. A single suitable sensor is chosen automatically; otherwise choose a readable district, council, radius or feed. Tap the reading for details.
+
+Fire Danger offers **Layout → Wide forecast** with two or five days. Five days includes today; unpublished dates show **Not issued**. The observed official RSS contains two days, so a five-day selection does not guarantee five available ratings. Existing entities and card selections are preserved.

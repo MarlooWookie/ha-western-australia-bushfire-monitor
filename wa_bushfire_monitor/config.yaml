@@ -1,5 +1,5 @@
 name: Western Australia Bushfire Monitor
-version: "0.4.1"
+version: "0.4.2"
 slug: wa_bushfire_monitor
 description: Local Emergency WA monitoring, MQTT sensors and historical snapshots
 arch:

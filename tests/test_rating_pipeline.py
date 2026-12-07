@@ -251,3 +251,60 @@ def test_all_district_discovery_identities_match_published_0_4_0():
         for topic, payload in discovery(config).items()
     }
     assert identity == json.loads(fixture("discovery_identity_0_4_0.json"))
+
+
+def test_card_metadata_selectors_do_not_depend_on_entity_names(config):
+    from wa_bushfire_monitor.mqtt import card_metadata
+
+    config = replace(config, location_name='Theatre "{{ 7 * 7 }}"')
+    hints = card_metadata(config)
+    assert {m["kind"] for m in hints.values()} == {
+        "fire-danger",
+        "fire-ban",
+        "bushfire-warning",
+        "nearby-incidents",
+        "nearest-incident",
+        "feed-health",
+    }
+    for payload in discovery(config).values():
+        key = payload["unique_id"][len(config.instance_id) + 1 :]
+        if key not in hints:
+            continue
+        attrs = json.loads(render(payload["json_attributes_template"], {}))
+        assert attrs["bushfire_card"] == hints[key]
+        assert attrs["bushfire_card"]["location"] == config.location_name
+    assert hints["incidents_within_5km"]["label"] == "Within 5 km"
+    assert hints["collector_health"]["preferred"] == "yes"
+
+
+def test_wide_forecast_only_shows_published_dates(config, store):
+    collect(config, store)
+    config = replace(config, fire_district="Swan Inland North")
+    state = derive(config, store, NOW)
+    upcoming = state["rating_diagnostics"]["fire_danger_today"]["upcoming_forecasts"]
+    assert len(upcoming) == 5
+    assert [r["rating"] for r in upcoming] == ["High", "High", None, None, None]
+    assert [r["status"] for r in upcoming] == ["ok", "ok", "not_issued", "not_issued", "not_issued"]
+    assert upcoming[-1]["date"] == "2026-12-10"
+    stale = derive(config, store, NOW + 3600)["rating_diagnostics"]["fire_danger_today"]["upcoming_forecasts"]
+    assert all(r["rating"] is None and r["status"] == "unavailable" for r in stale)
+    assert state["sources"]["fire_danger_ratings"]["health"] == "ok"
+
+
+def test_wide_forecast_accepts_additional_days_if_issued(config, store):
+    import xml.etree.ElementTree as ET
+
+    root = ET.fromstring(BODY)
+    channel = root.find("channel")
+    # Synthetic extensions to the real-format fixture; not a claim of live five-day coverage.
+    for day in (8, 9, 10):
+        item = ET.fromstring(ET.tostring(channel.findall("item")[1]))
+        item.find("title").text = item.findtext("title").replace("December 7", f"December {day}")
+        item.find("description").text = item.findtext("description").replace("7 December", f"{day} December")
+        channel.append(item)
+    collect(config, store, ET.tostring(root))
+    state = derive(replace(config, fire_district="Swan Inland North"), store, NOW)
+    assert all(
+        r["rating"] == "High" and r["status"] == "ok"
+        for r in state["rating_diagnostics"]["fire_danger_today"]["upcoming_forecasts"]
+    )

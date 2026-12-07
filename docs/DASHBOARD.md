@@ -17,13 +17,6 @@ The add-on installs the reusable custom cards automatically, but does not insert
 
 ## What the presentation means
 
-- Fire danger shows the published category, with a labelled alert. High is amber; Extreme/Catastrophic are red. Other categories use a neutral information style. Colour is never the only indicator.
-- Warning cards distinguish a published warning covering the location from missing information and no listed boundary covering that point.
-- Fire bans show **Total Fire Ban declared** only for an `on` reading. All other states say **Ban status not confirmed**, never an authoritative no-ban statement.
-- Incident counts preserve zero only when the sensor actually provides a numeric zero. Unknown values are not converted to zero.
-- Distance describes an incident point, not a fire perimeter. An unavailable nearest distance can also mean there are no matching incidents.
-- Green is used only for passing collector checks, explicitly separate from location safety. Feed details remain visible for diagnosis.
+Cards show short readings with icons. Missing readings stay Unavailable. No Rating is an issued category. Fire bans distinguish Declared from Not confirmed. Zero is shown only for a numeric zero. Distance refers to an incident point, not a fire perimeter. See [card meanings](CARDS.md) for details.
 
-The cards contain links to Emergency WA rather than paraphrasing emergency instructions. No live Home Assistant visual acceptance test has been performed for this example.
-
-References: [Markdown cards and alert styles](https://www.home-assistant.io/dashboards/markdown/) and [Grid cards](https://www.home-assistant.io/dashboards/grid/).
+This native YAML example needs manual entity IDs. For automatic selection and readable dropdowns, use the bundled custom cards instead. No live Home Assistant visual acceptance test has been performed for this example.

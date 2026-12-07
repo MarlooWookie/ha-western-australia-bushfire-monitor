@@ -40,9 +40,41 @@ def entities(config):
     return definitions
 
 
+def card_metadata(config):
+    """Stable presentation hints: cards need neither entity-name guessing nor registry access."""
+    result = {
+        "nearest_incident_km": {"kind": "nearest-incident", "label": "Reported incident"},
+        "warning_level": {"kind": "bushfire-warning", "label": "At your location"},
+        "collector_health": {"kind": "feed-health", "label": "All feeds", "preferred": "yes"},
+        "total_fire_ban": {"kind": "fire-ban", "label": "Selected councils", "legacy": "yes"},
+    }
+    for source, label in {
+        "warnings": "Warnings",
+        "incidents": "Incidents",
+        "total_fire_bans": "Fire bans",
+        "fire_danger_ratings": "Fire danger",
+        "capau": "CAP warnings",
+    }.items():
+        result[source + "_health"] = {"kind": "feed-health", "label": label}
+    for radius in config.radii_km:
+        result[radius_key(radius)] = {"kind": "nearby-incidents", "label": f"Within {radius:g} km"}
+    for district in config.districts:
+        for day in ("today", "tomorrow"):
+            meta = {"kind": "fire-danger", "label": district, "period": day.title()}
+            result[area_key("district", district) + "_" + day] = meta
+            if len(config.districts) == 1:
+                result["fire_danger_" + day] = {**meta, "legacy": "yes"}
+    for government in config.governments:
+        result[area_key("government", government) + "_ban"] = {"kind": "fire-ban", "label": government}
+    return {
+        key: {**meta, "instance": config.instance_id, "location": config.location_name} for key, meta in result.items()
+    }
+
+
 def discovery(config):
     base = f"wa_bushfire/{config.instance_id}"
     result = {}
+    hints = card_metadata(config)
     for key, (name, component, unit) in entities(config).items():
         payload = {
             "name": name,
@@ -73,6 +105,13 @@ def discovery(config):
             payload["json_attributes_template"] = (
                 "{% set detail = value_json.get('rating_diagnostics', {}).get('" + key + "', {}) %}"
                 "{{ dict(value_json, **detail) | tojson }}"
+            )
+        if key in hints:
+            # Literal JSON strings are safe in Jinja; no user text is executable template code.
+            hint = json.dumps(hints[key], ensure_ascii=True)
+            payload["json_attributes_template"] = (
+                "{% set detail = value_json.get('rating_diagnostics', {}).get('" + key + "', {}) %}"
+                "{{ dict(dict(value_json, **detail), bushfire_card=" + hint + ") | tojson }}"
             )
         if unit:
             # MQTT numeric sensors require the literal None sentinel for unknown.

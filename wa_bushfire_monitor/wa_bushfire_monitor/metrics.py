@@ -101,6 +101,35 @@ def _cap_inside(records, point, now):
     return True if hit else None if incomplete else False
 
 
+def _forecast(records, district_records, day, health, semantic_status, now):
+    matches = [r for r in district_records if r["date"] == day.isoformat()]
+    match = matches[0] if len(matches) == 1 else None
+    reason = None
+    if health != "ok":
+        reason = "parse_error" if semantic_status == "parse_error" else "source_" + health
+    elif not records:
+        reason = "empty_feed"
+    elif not district_records:
+        reason = "district_not_found"
+    elif not matches:
+        reason = "forecast_date_not_found"
+    elif len(matches) != 1:
+        reason = "ambiguous_district_date"
+    elif match.get("issued") is None:
+        reason = "missing_issue_timestamp"
+    elif match["issued"] > now + 120:
+        reason = "future_issue_timestamp"
+    elif match.get("rating") not in RATINGS:
+        reason = "invalid_rating"
+    return {
+        "date": day.isoformat(),
+        "rating": match["rating"] if not reason else None,
+        "status": "not_issued" if reason == "forecast_date_not_found" else "unavailable" if reason else "ok",
+        "missing_reason": reason,
+        "issued": match.get("issued") if match else None,
+    }
+
+
 def derive(config, store, now):
     today = datetime.fromtimestamp(now, PERTH).date()
     point = (config.latitude, config.longitude) if config.has_location else None
@@ -158,37 +187,31 @@ def derive(config, store, now):
         district_records = [r for r in rating_records if district_name(r["district"]) == district_name(district)]
         if district_records:
             matched_districts.add(district)
+        upcoming = [
+            _forecast(
+                rating_records,
+                district_records,
+                today + timedelta(days=n),
+                health["fire_danger_ratings"],
+                common["semantic_status"],
+                now,
+            )
+            for n in range(5)
+        ]
         for suffix, day in (("today", today), ("tomorrow", today + timedelta(days=1))):
             key = area_key("district", district) + "_" + suffix
             values[key] = None
             matches = [r for r in district_records if r["date"] == day.isoformat()]
             match = matches[0] if len(matches) == 1 else None
-            reason = None
-            if health["fire_danger_ratings"] != "ok":
-                reason = "source_" + health["fire_danger_ratings"]
-                if common["semantic_status"] == "parse_error":
-                    reason = "parse_error"
-            elif not rating_records:
-                reason = "empty_feed"
-            elif not district_records:
-                reason = "district_not_found"
-            elif not matches:
-                reason = "forecast_date_not_found"
-            elif len(matches) != 1:
-                reason = "ambiguous_district_date"
-            elif match.get("issued") is None:
-                reason = "missing_issue_timestamp"
-            elif match["issued"] > now + 120:
-                reason = "future_issue_timestamp"
-            elif match.get("rating") not in RATINGS:
-                reason = "invalid_rating"
-            else:
-                values[key] = match["rating"]
+            forecast = upcoming[0 if suffix == "today" else 1]
+            reason = forecast["missing_reason"]
+            values[key] = forecast["rating"]
             if reason:
                 missing_ratings += 1
             detail = {
                 **common,
                 "requested_district": district,
+                "upcoming_forecasts": upcoming,
                 "matched_district_name": match["district"]
                 if match
                 else (district_records[0]["district"] if district_records else None),

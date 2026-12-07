@@ -2,7 +2,7 @@
 
 A local, open-source Home Assistant OS add-on (also called an app) for designated **Emergency WA** feeds, location-aware MQTT sensors and persistent research snapshots. Generic WA branding; usable for homes, venues and community organisations. The initial deployment is a theatre, but no theatre name, address or credentials are built in.
 
-**Version 0.4.1 — experimental.** ARM64 (`aarch64`, including Raspberry Pi 5) and AMD64 (`amd64`). Built and tested locally on both architectures; automatic MQTT setup on a physical HAOS host remains an acceptance step.
+**Version 0.4.2 — experimental.** ARM64 (`aarch64`, including Raspberry Pi 5) and AMD64 (`amd64`). Built and tested locally on both architectures; automatic MQTT setup on a physical HAOS host remains an acceptance step.
 
 This is supplementary monitoring. A zero count means no matching incidents were listed in a successfully parsed, fresh feed. It does not establish that a location is safe. Continue checking [Emergency WA](https://www.emergency.wa.gov.au/) and official instructions.
 
@@ -89,3 +89,9 @@ Software and synthetic test fixtures: [MIT](LICENSE). Provider data is excluded 
 ### Updating from 0.4.0
 
 Version 0.4.1 fixes blank MQTT sensor states and adds fire danger extraction diagnostics. Update/restart the existing add-on without deleting MQTT entities. See [investigation and upgrade notes](docs/RATING_FIX_0_4_1.md).
+
+### Updating to 0.4.2
+
+All six bundled cards now use compact readings and icons. The editor lists readable district/council/radius names and selects a single suitable source automatically. For Fire Danger, choose **Layout → Wide forecast**, then **Today and tomorrow** or **Five days — when published**. The validated RSS contained two days; extra dates remain **Not issued** until present.
+
+Update and restart the existing add-on, then reload each Home Assistant browser/app. Existing MQTT entities and selected card entities remain. See [card setup](docs/CARDS.md).
