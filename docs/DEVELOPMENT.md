@@ -14,8 +14,8 @@ python3 -m venv .venv
 ## Build
 
 ```sh
-docker build --platform linux/arm64 --build-arg BUILD_ARCH=aarch64 --build-arg BUILD_VERSION=0.4.0 -t wa-bushfire-monitor:test-arm64 wa_bushfire_monitor
-docker build --platform linux/amd64 --build-arg BUILD_ARCH=amd64 --build-arg BUILD_VERSION=0.4.0 -t wa-bushfire-monitor:test-amd64 wa_bushfire_monitor
+docker build --platform linux/arm64 --build-arg BUILD_ARCH=aarch64 --build-arg BUILD_VERSION=0.4.1 -t wa-bushfire-monitor:test-arm64 wa_bushfire_monitor
+docker build --platform linux/amd64 --build-arg BUILD_ARCH=amd64 --build-arg BUILD_VERSION=0.4.1 -t wa-bushfire-monitor:test-amd64 wa_bushfire_monitor
 docker run --rm --platform linux/arm64 wa-bushfire-monitor:test-arm64 python -m wa_bushfire_monitor --help
 docker run --rm --platform linux/amd64 wa-bushfire-monitor:test-amd64 python -m wa_bushfire_monitor --help
 ```
@@ -88,3 +88,9 @@ The browser module is `frontend/western-australia-bushfire-cards.js`; it has no 
 ## Combined installation smoke test
 
 With the isolated broker/network above running, execute `tests/cards_smoke.py` in each built image, add `--network-alias supervisor`, and mount the tests directory as in the MQTT smoke command. Run architectures sequentially. This starts a simulated Supervisor WebSocket API inside the test container, then starts the real service twice. It checks authentication, bundled file installation, verified module registration, restart idempotence, MQTT connection, graceful shutdown and zero feed requests. It creates `/homeassistant` only inside the disposable container. This does not replace a real Supervisor/HAOS pilot.
+
+## Rating pipeline regression
+
+`test_rating_pipeline.py` renders the actual discovery Jinja templates, including a reproduction of the old dictionary-method collision. Minimized observed-response fixtures cover both forecast days for every listed district and the 14 CAP expiry anomalies. The frozen 0.4.0 discovery identity fixture checks 115 entity identities/topics/names and availability definitions. It was generated from the previous built image.
+
+`tests/ratings_mqtt_smoke.py` requires a broker at `broker` on an isolated Docker network and test-only Jinja2 3.1.6. Mount tests at `/tests`, set `PYTHONPATH=/app`, install Jinja2 in the disposable test container, then run the script. It sends observed-format fixtures through Collector, Store, aggregation and the real broker, renders received discovery templates/attributes and checks stale availability. It makes no external feed requests.

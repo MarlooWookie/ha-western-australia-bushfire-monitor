@@ -1,0 +1,1612 @@
+{
+  "homeassistant/sensor/wa_bushfire/nearest_incident_km/config": {
+    "name": "Nearest listed incident",
+    "unique_id": "wa_bushfire_nearest_incident_km",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/nearest_incident_km/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/binary_sensor/wa_bushfire/warning_area/config": {
+    "name": "Inside listed bushfire warning area",
+    "unique_id": "wa_bushfire_warning_area",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/warning_area/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/warning_level/config": {
+    "name": "Listed bushfire warning level",
+    "unique_id": "wa_bushfire_warning_level",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/warning_level/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/binary_sensor/wa_bushfire/cap_warning_area/config": {
+    "name": "Inside CAP bushfire warning area",
+    "unique_id": "wa_bushfire_cap_warning_area",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/cap_warning_area/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/fire_danger_today/config": {
+    "name": "Fire danger today (single district)",
+    "unique_id": "wa_bushfire_fire_danger_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/fire_danger_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/fire_danger_tomorrow/config": {
+    "name": "Fire danger tomorrow (single district)",
+    "unique_id": "wa_bushfire_fire_danger_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/fire_danger_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/binary_sensor/wa_bushfire/total_fire_ban/config": {
+    "name": "Total fire ban in selected councils",
+    "unique_id": "wa_bushfire_total_fire_ban",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/total_fire_ban/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/collector_health/config": {
+    "name": "Collector health",
+    "unique_id": "wa_bushfire_collector_health",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/collector_health/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/incidents_within_5km/config": {
+    "name": "Listed incidents within 5 km",
+    "unique_id": "wa_bushfire_incidents_within_5km",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/incidents_within_5km/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/incidents_within_10km/config": {
+    "name": "Listed incidents within 10 km",
+    "unique_id": "wa_bushfire_incidents_within_10km",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/incidents_within_10km/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/incidents_within_20km/config": {
+    "name": "Listed incidents within 20 km",
+    "unique_id": "wa_bushfire_incidents_within_20km",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/incidents_within_20km/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/warnings_health/config": {
+    "name": "Warnings feed health",
+    "unique_id": "wa_bushfire_warnings_health",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/warnings_health/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/incidents_health/config": {
+    "name": "Incidents feed health",
+    "unique_id": "wa_bushfire_incidents_health",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/incidents_health/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/total_fire_bans_health/config": {
+    "name": "Total Fire Bans feed health",
+    "unique_id": "wa_bushfire_total_fire_bans_health",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/total_fire_bans_health/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/fire_danger_ratings_health/config": {
+    "name": "Fire Danger Ratings feed health",
+    "unique_id": "wa_bushfire_fire_danger_ratings_health",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/fire_danger_ratings_health/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/capau_health/config": {
+    "name": "Capau feed health",
+    "unique_id": "wa_bushfire_capau_health",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/capau_health/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_arthur_befa156f02_today/config": {
+    "name": "Arthur fire danger today",
+    "unique_id": "wa_bushfire_district_arthur_befa156f02_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_arthur_befa156f02_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_arthur_befa156f02_tomorrow/config": {
+    "name": "Arthur fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_arthur_befa156f02_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_arthur_befa156f02_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_ashburton_coast_914c5e0625_today/config": {
+    "name": "Ashburton Coast fire danger today",
+    "unique_id": "wa_bushfire_district_ashburton_coast_914c5e0625_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_ashburton_coast_914c5e0625_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_ashburton_coast_914c5e0625_tomorrow/config": {
+    "name": "Ashburton Coast fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_ashburton_coast_914c5e0625_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_ashburton_coast_914c5e0625_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_ashburton_inland_3bc4b06db2_today/config": {
+    "name": "Ashburton Inland fire danger today",
+    "unique_id": "wa_bushfire_district_ashburton_inland_3bc4b06db2_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_ashburton_inland_3bc4b06db2_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_ashburton_inland_3bc4b06db2_tomorrow/config": {
+    "name": "Ashburton Inland fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_ashburton_inland_3bc4b06db2_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_ashburton_inland_3bc4b06db2_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_avon_3f703a8dd9_today/config": {
+    "name": "Avon fire danger today",
+    "unique_id": "wa_bushfire_district_avon_3f703a8dd9_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_avon_3f703a8dd9_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_avon_3f703a8dd9_tomorrow/config": {
+    "name": "Avon fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_avon_3f703a8dd9_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_avon_3f703a8dd9_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_blackwood_53350e5acd_today/config": {
+    "name": "Blackwood fire danger today",
+    "unique_id": "wa_bushfire_district_blackwood_53350e5acd_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_blackwood_53350e5acd_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_blackwood_53350e5acd_tomorrow/config": {
+    "name": "Blackwood fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_blackwood_53350e5acd_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_blackwood_53350e5acd_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_brockman_a58060e11a_today/config": {
+    "name": "Brockman fire danger today",
+    "unique_id": "wa_bushfire_district_brockman_a58060e11a_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_brockman_a58060e11a_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_brockman_a58060e11a_tomorrow/config": {
+    "name": "Brockman fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_brockman_a58060e11a_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_brockman_a58060e11a_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_burrup_268078bfad_today/config": {
+    "name": "Burrup fire danger today",
+    "unique_id": "wa_bushfire_district_burrup_268078bfad_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_burrup_268078bfad_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_burrup_268078bfad_tomorrow/config": {
+    "name": "Burrup fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_burrup_268078bfad_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_burrup_268078bfad_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_capes_6244fdbb3b_today/config": {
+    "name": "Capes fire danger today",
+    "unique_id": "wa_bushfire_district_capes_6244fdbb3b_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_capes_6244fdbb3b_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_capes_6244fdbb3b_tomorrow/config": {
+    "name": "Capes fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_capes_6244fdbb3b_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_capes_6244fdbb3b_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_central_interior_6609116d9b_today/config": {
+    "name": "Central Interior fire danger today",
+    "unique_id": "wa_bushfire_district_central_interior_6609116d9b_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_central_interior_6609116d9b_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_central_interior_6609116d9b_tomorrow/config": {
+    "name": "Central Interior fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_central_interior_6609116d9b_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_central_interior_6609116d9b_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_central_pilbara_ad5dafd74c_today/config": {
+    "name": "Central Pilbara fire danger today",
+    "unique_id": "wa_bushfire_district_central_pilbara_ad5dafd74c_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_central_pilbara_ad5dafd74c_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_central_pilbara_ad5dafd74c_tomorrow/config": {
+    "name": "Central Pilbara fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_central_pilbara_ad5dafd74c_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_central_pilbara_ad5dafd74c_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_dampier_derby_coast_71bbe58645_today/config": {
+    "name": "Dampier Derby Coast fire danger today",
+    "unique_id": "wa_bushfire_district_dampier_derby_coast_71bbe58645_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_dampier_derby_coast_71bbe58645_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_dampier_derby_coast_71bbe58645_tomorrow/config": {
+    "name": "Dampier Derby Coast fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_dampier_derby_coast_71bbe58645_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_dampier_derby_coast_71bbe58645_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_esperance_coast_4df65f38d3_today/config": {
+    "name": "Esperance Coast fire danger today",
+    "unique_id": "wa_bushfire_district_esperance_coast_4df65f38d3_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_esperance_coast_4df65f38d3_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_esperance_coast_4df65f38d3_tomorrow/config": {
+    "name": "Esperance Coast fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_esperance_coast_4df65f38d3_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_esperance_coast_4df65f38d3_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_esperance_inland_4dd82e93f1_today/config": {
+    "name": "Esperance Inland fire danger today",
+    "unique_id": "wa_bushfire_district_esperance_inland_4dd82e93f1_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_esperance_inland_4dd82e93f1_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_esperance_inland_4dd82e93f1_tomorrow/config": {
+    "name": "Esperance Inland fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_esperance_inland_4dd82e93f1_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_esperance_inland_4dd82e93f1_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_eucla_9d4bee458b_today/config": {
+    "name": "Eucla fire danger today",
+    "unique_id": "wa_bushfire_district_eucla_9d4bee458b_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_eucla_9d4bee458b_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_eucla_9d4bee458b_tomorrow/config": {
+    "name": "Eucla fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_eucla_9d4bee458b_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_eucla_9d4bee458b_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_exmouth_gulf_coast_8e63267d2b_today/config": {
+    "name": "Exmouth Gulf Coast fire danger today",
+    "unique_id": "wa_bushfire_district_exmouth_gulf_coast_8e63267d2b_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_exmouth_gulf_coast_8e63267d2b_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_exmouth_gulf_coast_8e63267d2b_tomorrow/config": {
+    "name": "Exmouth Gulf Coast fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_exmouth_gulf_coast_8e63267d2b_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_exmouth_gulf_coast_8e63267d2b_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_fitzgerald_00288e37e3_today/config": {
+    "name": "Fitzgerald fire danger today",
+    "unique_id": "wa_bushfire_district_fitzgerald_00288e37e3_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_fitzgerald_00288e37e3_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_fitzgerald_00288e37e3_tomorrow/config": {
+    "name": "Fitzgerald fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_fitzgerald_00288e37e3_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_fitzgerald_00288e37e3_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_gascoyne_coast_0ebf19ebb5_today/config": {
+    "name": "Gascoyne Coast fire danger today",
+    "unique_id": "wa_bushfire_district_gascoyne_coast_0ebf19ebb5_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_gascoyne_coast_0ebf19ebb5_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_gascoyne_coast_0ebf19ebb5_tomorrow/config": {
+    "name": "Gascoyne Coast fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_gascoyne_coast_0ebf19ebb5_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_gascoyne_coast_0ebf19ebb5_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_gascoyne_inland_b4324ca9ec_today/config": {
+    "name": "Gascoyne Inland fire danger today",
+    "unique_id": "wa_bushfire_district_gascoyne_inland_b4324ca9ec_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_gascoyne_inland_b4324ca9ec_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_gascoyne_inland_b4324ca9ec_tomorrow/config": {
+    "name": "Gascoyne Inland fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_gascoyne_inland_b4324ca9ec_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_gascoyne_inland_b4324ca9ec_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_geographe_7ad33db81d_today/config": {
+    "name": "Geographe fire danger today",
+    "unique_id": "wa_bushfire_district_geographe_7ad33db81d_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_geographe_7ad33db81d_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_geographe_7ad33db81d_tomorrow/config": {
+    "name": "Geographe fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_geographe_7ad33db81d_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_geographe_7ad33db81d_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_hedland_f56a404c79_today/config": {
+    "name": "Hedland fire danger today",
+    "unique_id": "wa_bushfire_district_hedland_f56a404c79_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_hedland_f56a404c79_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_hedland_f56a404c79_tomorrow/config": {
+    "name": "Hedland fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_hedland_f56a404c79_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_hedland_f56a404c79_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_karroun_d7b3b4f8e1_today/config": {
+    "name": "Karroun fire danger today",
+    "unique_id": "wa_bushfire_district_karroun_d7b3b4f8e1_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_karroun_d7b3b4f8e1_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_karroun_d7b3b4f8e1_tomorrow/config": {
+    "name": "Karroun fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_karroun_d7b3b4f8e1_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_karroun_d7b3b4f8e1_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_kimberley_inland_north_866a0aa130_today/config": {
+    "name": "Kimberley Inland North fire danger today",
+    "unique_id": "wa_bushfire_district_kimberley_inland_north_866a0aa130_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_kimberley_inland_north_866a0aa130_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_kimberley_inland_north_866a0aa130_tomorrow/config": {
+    "name": "Kimberley Inland North fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_kimberley_inland_north_866a0aa130_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_kimberley_inland_north_866a0aa130_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_kimberley_inland_south_4abfc89a24_today/config": {
+    "name": "Kimberley Inland South fire danger today",
+    "unique_id": "wa_bushfire_district_kimberley_inland_south_4abfc89a24_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_kimberley_inland_south_4abfc89a24_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_kimberley_inland_south_4abfc89a24_tomorrow/config": {
+    "name": "Kimberley Inland South fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_kimberley_inland_south_4abfc89a24_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_kimberley_inland_south_4abfc89a24_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_lakes_43a485720e_today/config": {
+    "name": "Lakes fire danger today",
+    "unique_id": "wa_bushfire_district_lakes_43a485720e_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_lakes_43a485720e_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_lakes_43a485720e_tomorrow/config": {
+    "name": "Lakes fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_lakes_43a485720e_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_lakes_43a485720e_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_lesueur_e6081b15b2_today/config": {
+    "name": "Lesueur fire danger today",
+    "unique_id": "wa_bushfire_district_lesueur_e6081b15b2_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_lesueur_e6081b15b2_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_lesueur_e6081b15b2_tomorrow/config": {
+    "name": "Lesueur fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_lesueur_e6081b15b2_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_lesueur_e6081b15b2_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_lockwood_70f756d061_today/config": {
+    "name": "Lockwood fire danger today",
+    "unique_id": "wa_bushfire_district_lockwood_70f756d061_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_lockwood_70f756d061_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_lockwood_70f756d061_tomorrow/config": {
+    "name": "Lockwood fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_lockwood_70f756d061_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_lockwood_70f756d061_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_mid_west_9eab6a1fa0_today/config": {
+    "name": "Mid West fire danger today",
+    "unique_id": "wa_bushfire_district_mid_west_9eab6a1fa0_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_mid_west_9eab6a1fa0_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_mid_west_9eab6a1fa0_tomorrow/config": {
+    "name": "Mid West fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_mid_west_9eab6a1fa0_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_mid_west_9eab6a1fa0_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_mortlock_f6b9477028_today/config": {
+    "name": "Mortlock fire danger today",
+    "unique_id": "wa_bushfire_district_mortlock_f6b9477028_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_mortlock_f6b9477028_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_mortlock_f6b9477028_tomorrow/config": {
+    "name": "Mortlock fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_mortlock_f6b9477028_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_mortlock_f6b9477028_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_north_goldfields_78161272a4_today/config": {
+    "name": "North Goldfields fire danger today",
+    "unique_id": "wa_bushfire_district_north_goldfields_78161272a4_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_north_goldfields_78161272a4_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_north_goldfields_78161272a4_tomorrow/config": {
+    "name": "North Goldfields fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_north_goldfields_78161272a4_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_north_goldfields_78161272a4_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_north_interior_c3bc01de67_today/config": {
+    "name": "North Interior fire danger today",
+    "unique_id": "wa_bushfire_district_north_interior_c3bc01de67_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_north_interior_c3bc01de67_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_north_interior_c3bc01de67_tomorrow/config": {
+    "name": "North Interior fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_north_interior_c3bc01de67_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_north_interior_c3bc01de67_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_north_kimberley_9004f11488_today/config": {
+    "name": "North Kimberley fire danger today",
+    "unique_id": "wa_bushfire_district_north_kimberley_9004f11488_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_north_kimberley_9004f11488_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_north_kimberley_9004f11488_tomorrow/config": {
+    "name": "North Kimberley fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_north_kimberley_9004f11488_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_north_kimberley_9004f11488_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_north_midlands_8574455c6e_today/config": {
+    "name": "North Midlands fire danger today",
+    "unique_id": "wa_bushfire_district_north_midlands_8574455c6e_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_north_midlands_8574455c6e_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_north_midlands_8574455c6e_tomorrow/config": {
+    "name": "North Midlands fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_north_midlands_8574455c6e_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_north_midlands_8574455c6e_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_perth_inner_1387479b3e_today/config": {
+    "name": "Perth Inner fire danger today",
+    "unique_id": "wa_bushfire_district_perth_inner_1387479b3e_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_perth_inner_1387479b3e_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_perth_inner_1387479b3e_tomorrow/config": {
+    "name": "Perth Inner fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_perth_inner_1387479b3e_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_perth_inner_1387479b3e_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_roe_718e649231_today/config": {
+    "name": "Roe fire danger today",
+    "unique_id": "wa_bushfire_district_roe_718e649231_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_roe_718e649231_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_roe_718e649231_tomorrow/config": {
+    "name": "Roe fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_roe_718e649231_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_roe_718e649231_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_rottnest_4d638ace28_today/config": {
+    "name": "Rottnest fire danger today",
+    "unique_id": "wa_bushfire_district_rottnest_4d638ace28_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_rottnest_4d638ace28_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_rottnest_4d638ace28_tomorrow/config": {
+    "name": "Rottnest fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_rottnest_4d638ace28_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_rottnest_4d638ace28_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_south_goldfields_4e46cca4b3_today/config": {
+    "name": "South Goldfields fire danger today",
+    "unique_id": "wa_bushfire_district_south_goldfields_4e46cca4b3_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_south_goldfields_4e46cca4b3_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_south_goldfields_4e46cca4b3_tomorrow/config": {
+    "name": "South Goldfields fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_south_goldfields_4e46cca4b3_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_south_goldfields_4e46cca4b3_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_south_interior_1d52216e7c_today/config": {
+    "name": "South Interior fire danger today",
+    "unique_id": "wa_bushfire_district_south_interior_1d52216e7c_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_south_interior_1d52216e7c_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_south_interior_1d52216e7c_tomorrow/config": {
+    "name": "South Interior fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_south_interior_1d52216e7c_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_south_interior_1d52216e7c_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_south_kimberley_coast_747676e3a8_today/config": {
+    "name": "South Kimberley Coast fire danger today",
+    "unique_id": "wa_bushfire_district_south_kimberley_coast_747676e3a8_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_south_kimberley_coast_747676e3a8_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_south_kimberley_coast_747676e3a8_tomorrow/config": {
+    "name": "South Kimberley Coast fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_south_kimberley_coast_747676e3a8_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_south_kimberley_coast_747676e3a8_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_south_murchison_9efc98a864_today/config": {
+    "name": "South Murchison fire danger today",
+    "unique_id": "wa_bushfire_district_south_murchison_9efc98a864_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_south_murchison_9efc98a864_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_south_murchison_9efc98a864_tomorrow/config": {
+    "name": "South Murchison fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_south_murchison_9efc98a864_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_south_murchison_9efc98a864_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_southern_forests_5b934c1671_today/config": {
+    "name": "Southern Forests fire danger today",
+    "unique_id": "wa_bushfire_district_southern_forests_5b934c1671_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_southern_forests_5b934c1671_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_southern_forests_5b934c1671_tomorrow/config": {
+    "name": "Southern Forests fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_southern_forests_5b934c1671_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_southern_forests_5b934c1671_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_stirling_coast_9a62006886_today/config": {
+    "name": "Stirling Coast fire danger today",
+    "unique_id": "wa_bushfire_district_stirling_coast_9a62006886_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_stirling_coast_9a62006886_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_stirling_coast_9a62006886_tomorrow/config": {
+    "name": "Stirling Coast fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_stirling_coast_9a62006886_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_stirling_coast_9a62006886_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_stirling_north_71df187684_today/config": {
+    "name": "Stirling North fire danger today",
+    "unique_id": "wa_bushfire_district_stirling_north_71df187684_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_stirling_north_71df187684_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_stirling_north_71df187684_tomorrow/config": {
+    "name": "Stirling North fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_stirling_north_71df187684_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_stirling_north_71df187684_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_stirling_west_f322831b8f_today/config": {
+    "name": "Stirling West fire danger today",
+    "unique_id": "wa_bushfire_district_stirling_west_f322831b8f_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_stirling_west_f322831b8f_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_stirling_west_f322831b8f_tomorrow/config": {
+    "name": "Stirling West fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_stirling_west_f322831b8f_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_stirling_west_f322831b8f_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_swan_coastal_north_6428ce769e_today/config": {
+    "name": "Swan Coastal North fire danger today",
+    "unique_id": "wa_bushfire_district_swan_coastal_north_6428ce769e_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_swan_coastal_north_6428ce769e_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_swan_coastal_north_6428ce769e_tomorrow/config": {
+    "name": "Swan Coastal North fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_swan_coastal_north_6428ce769e_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_swan_coastal_north_6428ce769e_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_swan_coastal_south_10a29e97ed_today/config": {
+    "name": "Swan Coastal South fire danger today",
+    "unique_id": "wa_bushfire_district_swan_coastal_south_10a29e97ed_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_swan_coastal_south_10a29e97ed_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_swan_coastal_south_10a29e97ed_tomorrow/config": {
+    "name": "Swan Coastal South fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_swan_coastal_south_10a29e97ed_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_swan_coastal_south_10a29e97ed_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_swan_inland_north_e93807cf98_today/config": {
+    "name": "Swan Inland North fire danger today",
+    "unique_id": "wa_bushfire_district_swan_inland_north_e93807cf98_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_swan_inland_north_e93807cf98_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_swan_inland_north_e93807cf98_tomorrow/config": {
+    "name": "Swan Inland North fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_swan_inland_north_e93807cf98_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_swan_inland_north_e93807cf98_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_swan_inland_south_83e06daaba_today/config": {
+    "name": "Swan Inland South fire danger today",
+    "unique_id": "wa_bushfire_district_swan_inland_south_83e06daaba_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_swan_inland_south_83e06daaba_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_swan_inland_south_83e06daaba_tomorrow/config": {
+    "name": "Swan Inland South fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_swan_inland_south_83e06daaba_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_swan_inland_south_83e06daaba_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_watheroo_d4998cc8f8_today/config": {
+    "name": "Watheroo fire danger today",
+    "unique_id": "wa_bushfire_district_watheroo_d4998cc8f8_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_watheroo_d4998cc8f8_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_watheroo_d4998cc8f8_tomorrow/config": {
+    "name": "Watheroo fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_watheroo_d4998cc8f8_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_watheroo_d4998cc8f8_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_west_interior_0580fcda3e_today/config": {
+    "name": "West Interior fire danger today",
+    "unique_id": "wa_bushfire_district_west_interior_0580fcda3e_today",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_west_interior_0580fcda3e_today/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/sensor/wa_bushfire/district_west_interior_0580fcda3e_tomorrow/config": {
+    "name": "West Interior fire danger tomorrow",
+    "unique_id": "wa_bushfire_district_west_interior_0580fcda3e_tomorrow",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/district_west_interior_0580fcda3e_tomorrow/availability"
+      }
+    ],
+    "availability_mode": "all"
+  },
+  "homeassistant/binary_sensor/wa_bushfire/government_shire_of_mundaring_1425133dde_ban/config": {
+    "name": "Shire of Mundaring total fire ban",
+    "unique_id": "wa_bushfire_government_shire_of_mundaring_1425133dde_ban",
+    "state_topic": "wa_bushfire/wa_bushfire/state",
+    "availability": [
+      {
+        "topic": "wa_bushfire/wa_bushfire/availability"
+      },
+      {
+        "topic": "wa_bushfire/wa_bushfire/government_shire_of_mundaring_1425133dde_ban/availability"
+      }
+    ],
+    "availability_mode": "all"
+  }
+}

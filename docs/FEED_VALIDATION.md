@@ -1,6 +1,6 @@
 # Feed validation — 5 December 2026 (Australia/Perth)
 
-Each designated endpoint was fetched once directly over HTTPS during development. All five returned HTTP 200 and `application/xml`. Subsequent parser checks used those saved responses, without repeatedly contacting the provider. The exact response hashes, lengths, roots and HTTP dates are recorded in [feed-validation-evidence.json](feed-validation-evidence.json). Raw live bulletins are deliberately not included in this repository; test fixtures are synthetic.
+Each designated endpoint was fetched once directly over HTTPS during development. All five returned HTTP 200 and `application/xml`. Subsequent parser checks used those saved responses, without repeatedly contacting the provider. The exact response hashes, lengths, roots and HTTP dates are recorded in [feed-validation-evidence.json](feed-validation-evidence.json). Raw live bulletins are deliberately not included in this repository; the original fixtures are synthetic. The 0.4.1 regression update adds minimized observed-format examples; see [6 December investigation](RATING_FIX_0_4_1.md).
 
 ## Results
 

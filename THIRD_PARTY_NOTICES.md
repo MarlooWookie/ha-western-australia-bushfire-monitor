@@ -17,6 +17,12 @@ This community software is not affiliated with, endorsed by or a replacement for
 - Python: Python Software Foundation licence; [Python licensing](https://docs.python.org/3/license.html).
 - defusedxml 0.7.1: Python Software Foundation licence; [project](https://github.com/tiran/defusedxml).
 - paho-mqtt 2.1.0: EPL-2.0 or EDL-1.0; [project](https://github.com/eclipse-paho/paho.mqtt.python).
+- websockets 15.0.1: BSD-3-Clause; [project](https://github.com/python-websockets/websockets).
+- Jinja2 3.1.6 (tests only): BSD-3-Clause; [project](https://github.com/pallets/jinja).
 - Docker base: official Python Alpine image; component licences remain applicable in the image.
 
 Development tools and optional test containers retain their own licences. Weather Chaser, BOM and DataQuoll data are not bundled or collected by this release.
+
+## Observed-format regression fixtures
+
+`ratings_observed_2026_12_06.xml` and `cap_expiry_observed_2026_12_06.xml` are minimized regression examples derived from the designated feeds retrieved on 6 December 2026. They retain factual district/rating/date mappings or timestamp relationships and the XML/HTML structure needed to reproduce parsing. Bulletin advice, contact prose, locations and real CAP identifiers are removed; CAP identifiers/sender are synthetic. These are test examples, not current bulletins. Provider-derived data is excluded from the software MIT licence; the DFES attribution above applies. The full original responses are not distributed.

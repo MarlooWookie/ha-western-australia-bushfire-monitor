@@ -2,7 +2,7 @@
 
 A local, open-source Home Assistant OS add-on (also called an app) for designated **Emergency WA** feeds, location-aware MQTT sensors and persistent research snapshots. Generic WA branding; usable for homes, venues and community organisations. The initial deployment is a theatre, but no theatre name, address or credentials are built in.
 
-**Version 0.4.0 — experimental.** ARM64 (`aarch64`, including Raspberry Pi 5) and AMD64 (`amd64`). Built and tested locally on both architectures; automatic MQTT setup on a physical HAOS host remains an acceptance step.
+**Version 0.4.1 — experimental.** ARM64 (`aarch64`, including Raspberry Pi 5) and AMD64 (`amd64`). Built and tested locally on both architectures; automatic MQTT setup on a physical HAOS host remains an acceptance step.
 
 This is supplementary monitoring. A zero count means no matching incidents were listed in a successfully parsed, fresh feed. It does not establish that a location is safe. Continue checking [Emergency WA](https://www.emergency.wa.gov.au/) and official instructions.
 
@@ -85,3 +85,7 @@ Weather Chaser district/local FBI, BOM observations and DataQuoll are **not acti
 Software and synthetic test fixtures: [MIT](LICENSE). Provider data is excluded from that licence; see [third-party notices](THIRD_PARTY_NOTICES.md). No government logos or provider imagery are bundled, and no government endorsement is implied.
 
 © State of Western Australia acting through the Department of Fire and Emergency Services. For current information go to www.emergency.wa.gov.au.
+
+### Updating from 0.4.0
+
+Version 0.4.1 fixes blank MQTT sensor states and adds fire danger extraction diagnostics. Update/restart the existing add-on without deleting MQTT entities. See [investigation and upgrade notes](docs/RATING_FIX_0_4_1.md).

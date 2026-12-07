@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.1 — 2026-12-06
+
+- Fixed MQTT template dictionary-method collision causing blank sensor states; all sensors now use explicit dictionary lookup.
+- Added blank-state protection, numeric unknown handling and per-entity forecast diagnostics.
+- Separated HTTP retrieval, semantic parsing, district matching and target-date coverage diagnostics.
+- Validated the current two-day RSS for all 49 listed districts; normalized whitespace, case and explicit district labels without changing entity identities.
+- Distinguished explicit No Rating from missing, malformed, stale or unmatched forecasts.
+- Explained CAP expiry anomalies with timestamp reason counts and examples; reject expiry at/before effective time.
+- Added observed-response regression fixtures, rendered Jinja tests and published-release identity comparisons.
+
 ## 0.4.0 — 2026-12-05
 
 - Bundled six reusable dashboard cards with visual sensor selection in the add-on.

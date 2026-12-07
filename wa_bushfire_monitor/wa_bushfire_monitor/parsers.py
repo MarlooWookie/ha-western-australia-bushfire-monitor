@@ -71,8 +71,25 @@ class Blocks(HTMLParser):
             self.parts.append(data)
 
 
+RATINGS = {"Catastrophic", "Extreme", "High", "Moderate", "No Rating"}
+
+
+def district_name(name):
+    """Normalize presentation only; never strip directional/region qualifiers."""
+    value = clean(name).casefold()
+    value = re.sub(r"^fire weather district\s*:\s*", "", value)
+    value = re.sub(r"\s+(?:\(fire weather district\)|fire weather district)$", "", value)
+    return value.strip()
+
+
+class RatingParseError(ValueError):
+    def __init__(self, diagnostics):
+        super().__init__("Rating structure could not be validated")
+        self.diagnostics = diagnostics
+
+
 def _date_title(title, prefix):
-    if not title.startswith(prefix):
+    if not title.casefold().startswith(prefix.casefold()):
         raise ValueError("Unrecognised dated bulletin title")
     return datetime.strptime(title[len(prefix) :], "%B %d, %Y").date().isoformat()
 
@@ -88,20 +105,25 @@ def _rating_records(items):
             if tag == "p":
                 current = None
                 match = re.fullmatch(
-                    r"(Catastrophic|Extreme|High|Moderate|No) Fire Danger Ratings have been forecast "
+                    r"(Catastrophic|Extreme|High|Moderate|No|No Rating) Fire Danger Ratings have been forecast "
                     r"for the following Fire Weather Districts for (\d{1,2} [A-Za-z]+ \d{4}):",
                     text,
+                    re.IGNORECASE,
                 )
                 if match:
                     if datetime.strptime(match[2], "%d %B %Y").date().isoformat() != day:
                         raise ValueError("Rating dates disagree")
-                    current = "No Rating" if match[1] == "No" else match[1]
+                    current = "No Rating" if match[1].casefold() in {"no", "no rating"} else match[1].title()
+                elif "fire danger ratings" in text.casefold() and "forecast for" in text.casefold():
+                    raise ValueError("Unrecognised rating group")
             elif tag == "li" and current:
+                if not district_name(text):
+                    raise ValueError("Empty rating district")
                 records.append({"date": day, "district": text, "rating": current, "issued": issued})
                 found += 1
         if not found:
             raise ValueError("No recognised rating groups")
-    if len({(r["date"], r["district"].casefold()) for r in records}) != len(records):
+    if len({(r["date"], district_name(r["district"])) for r in records}) != len(records):
         raise ValueError("Duplicate district/date rating")
     return records
 
@@ -244,6 +266,19 @@ def _cap(root):
             title = text_at(info, CAP + "headline")
             expires = timestamp(text_at(info, CAP + "expires"))
             effective = timestamp(text_at(info, CAP + "effective")) or timestamp(text_at(info, CAP + "onset")) or sent
+            anomaly_reason = (
+                "missing_expiry"
+                if expires is None
+                else "missing_issue_timestamp"
+                if sent is None
+                else "expiry_equals_issue"
+                if expires == sent
+                else "expiry_before_issue"
+                if expires < sent
+                else "expiry_not_after_effective"
+                if effective is not None and expires <= effective
+                else None
+            )
             rec["infos"].append(
                 {
                     "event": text_at(info, CAP + "event"),
@@ -251,7 +286,10 @@ def _cap(root):
                     "level": warning_level(title),
                     "effective": effective,
                     "expires": expires,
-                    "expiry_anomaly": expires is None or sent is None or expires <= sent,
+                    "expiry_anomaly": anomaly_reason is not None,
+                    "expiry_anomaly_reason": anomaly_reason,
+                    "issued_raw": text_at(alert, CAP + "sent"),
+                    "expires_raw": text_at(info, CAP + "expires"),
                     "polygons": polygons,
                     "circles": circles,
                     "geometry_error": bad,
@@ -306,7 +344,22 @@ def parse(source, body):
     if source in {"warnings", "incidents"}:
         records = _event_records(items, source)
     elif source == "fire_danger_ratings":
-        records = _rating_records(items)
+        diagnostics = {
+            "feed_items_received": len(items),
+            "ratings_parsed": 0,
+            "available_fire_districts": [],
+            "semantic_status": "parse_error",
+        }
+        try:
+            records = _rating_records(items)
+        except (ValueError, TypeError, OverflowError) as exc:
+            raise RatingParseError(diagnostics) from exc
+        diagnostics.update(
+            ratings_parsed=len(records),
+            available_fire_districts=sorted({r["district"] for r in records}),
+            semantic_status="ok" if records else "empty_feed",
+        )
+        return {"source_time": built, "records": records, "diagnostics": diagnostics}
     elif source == "total_fire_bans":
         records = _ban_records(items)
     else:

@@ -9,7 +9,7 @@ import urllib.request
 
 from . import __version__
 from .config import FEEDS, MAX_BYTES
-from .parsers import parse
+from .parsers import parse, RatingParseError
 
 LOG = logging.getLogger(__name__)
 
@@ -84,6 +84,7 @@ class Collector:
         if attempt is None:
             return False
         response, payload, body, error = None, None, None, None
+        parse_diagnostics = {}
         try:
             response = self.transport(FEEDS[source])
             if response.status != 200:
@@ -91,11 +92,14 @@ class Collector:
             else:
                 body = response.body
                 payload = parse(source, body)
+                parse_diagnostics = payload.get("diagnostics", {})
                 if payload["source_time"] is not None and payload["source_time"] > self.clock() + 120:
                     payload, error = None, "future_source_timestamp"
         except Exception as exc:
             # Never persist exception strings, which can contain URLs or credentials.
             error = "parse_error" if response is not None else "transport_error"
+            if isinstance(exc, RatingParseError):
+                parse_diagnostics = exc.diagnostics
             LOG.warning("%s: %s (%s)", source, error, type(exc).__name__)
         now = self.clock()
         delay = self.config.poll_seconds
@@ -114,6 +118,27 @@ class Collector:
             status=response.status if response else None,
             error=error,
             retain_raw=self.config.retain_raw,
+        )
+        if source == "fire_danger_ratings" and not parse_diagnostics:
+            parse_diagnostics = {"feed_items_received": None, "ratings_parsed": 0, "available_fire_districts": []}
+        previous = self.store.metadata("diagnostics_" + source) or {}
+        self.store.metadata(
+            "diagnostics_" + source,
+            {
+                **parse_diagnostics,
+                "retrieval_status": "ok" if response and response.status == 200 else "failed",
+                "http_status": response.status if response else None,
+                "last_retrieval_success": now
+                if response and response.status == 200
+                else previous.get("last_retrieval_success"),
+                "semantic_status": (
+                    parse_diagnostics.get("semantic_status", "ok")
+                    if payload is not None
+                    else "parse_error"
+                    if error == "parse_error"
+                    else error
+                ),
+            },
         )
         self.next_monotonic[source] = self.monotonic() + max(300, delay)
         LOG.info("%s: %s; next check in %.0fs", source, error or "collected", delay)

@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 
 from .config import ATTRIBUTION, FEEDS
 from .geometry import contains, distance_km
+from .parsers import RATINGS, district_name
 
 PERTH = ZoneInfo("Australia/Perth")
 LEVELS = {"No listed warning": 0, "Advice": 1, "Watch and Act": 2, "Emergency Warning": 3, "Unknown": -1}
@@ -136,20 +137,106 @@ def derive(config, store, now):
     if records["capau"] is not None:
         values["cap_warning_area"] = _cap_inside(records["capau"], point, now) if point is not None else None
         notes["cap_expiry_anomalies"] = sum(i["expiry_anomaly"] for r in records["capau"] for i in r["infos"])
+    rating_snap = store.snapshot("fire_danger_ratings")
+    rating_payload = rating_snap["payload"] if rating_snap else {}
+    rating_records = rating_payload.get("records", [])
+    parser_diagnostics = store.metadata("diagnostics_fire_danger_ratings") or rating_payload.get("diagnostics", {})
+    rating_diagnostics = {}
+    common = {
+        "feed_items_received": parser_diagnostics.get("feed_items_received"),
+        "ratings_parsed": parser_diagnostics.get("ratings_parsed", len(rating_records) if rating_snap else 0),
+        "available_fire_districts": parser_diagnostics.get(
+            "available_fire_districts", sorted({r["district"] for r in rating_records})
+        ),
+        "source_health": health["fire_danger_ratings"],
+        "semantic_status": parser_diagnostics.get("semantic_status", "legacy_snapshot" if rating_snap else "missing"),
+        "snapshot_fetched_at": rating_snap["fetched_at"] if rating_snap else None,
+    }
+    matched_districts = set()
+    missing_ratings = 0
     for district in config.districts:
+        district_records = [r for r in rating_records if district_name(r["district"]) == district_name(district)]
+        if district_records:
+            matched_districts.add(district)
         for suffix, day in (("today", today), ("tomorrow", today + timedelta(days=1))):
             key = area_key("district", district) + "_" + suffix
             values[key] = None
-            matches = [
-                r
-                for r in (records["fire_danger_ratings"] or [])
-                if r["date"] == day.isoformat() and r["district"].casefold() == district.strip().casefold()
-            ]
-            if len(matches) == 1 and matches[0]["issued"] is not None and matches[0]["issued"] <= now + 120:
-                values[key] = matches[0]["rating"]
-            # Preserve the original sensors when exactly one district is selected.
+            matches = [r for r in district_records if r["date"] == day.isoformat()]
+            match = matches[0] if len(matches) == 1 else None
+            reason = None
+            if health["fire_danger_ratings"] != "ok":
+                reason = "source_" + health["fire_danger_ratings"]
+                if common["semantic_status"] == "parse_error":
+                    reason = "parse_error"
+            elif not rating_records:
+                reason = "empty_feed"
+            elif not district_records:
+                reason = "district_not_found"
+            elif not matches:
+                reason = "forecast_date_not_found"
+            elif len(matches) != 1:
+                reason = "ambiguous_district_date"
+            elif match.get("issued") is None:
+                reason = "missing_issue_timestamp"
+            elif match["issued"] > now + 120:
+                reason = "future_issue_timestamp"
+            elif match.get("rating") not in RATINGS:
+                reason = "invalid_rating"
+            else:
+                values[key] = match["rating"]
+            if reason:
+                missing_ratings += 1
+            detail = {
+                **common,
+                "requested_district": district,
+                "matched_district_name": match["district"]
+                if match
+                else (district_records[0]["district"] if district_records else None),
+                "forecast_target_date": day.isoformat(),
+                "forecast_timezone": "Australia/Perth",
+                "forecast_issue_timestamp": match.get("issued") if match else None,
+                "forecast_issue_time": datetime.fromtimestamp(match["issued"], PERTH).isoformat()
+                if match and match.get("issued") is not None
+                else None,
+                "rating_extraction_status": "unavailable"
+                if reason
+                else "official_no_rating"
+                if values[key] == "No Rating"
+                else "ok",
+                "missing_reason": reason,
+            }
+            rating_diagnostics[key] = detail
+            # Identity generation is deliberately unchanged from 0.4.0.
             if len(config.districts) == 1:
                 values["fire_danger_" + suffix] = values[key]
+                rating_diagnostics["fire_danger_" + suffix] = detail
+    for suffix, day in (("today", today), ("tomorrow", today + timedelta(days=1))):
+        if len(config.districts) != 1:
+            rating_diagnostics["fire_danger_" + suffix] = {
+                **common,
+                "matched_district_name": None,
+                "forecast_target_date": day.isoformat(),
+                "forecast_issue_timestamp": None,
+                "rating_extraction_status": "unavailable",
+                "missing_reason": "no_selected_district" if not config.districts else "multiple_selected_districts",
+            }
+    district_matching = (
+        "not_configured"
+        if not config.districts
+        else "matched"
+        if len(matched_districts) == len(config.districts)
+        else "partial"
+        if matched_districts
+        else "unmatched"
+    )
+    if health["fire_danger_ratings"] == "ok":
+        if not rating_records:
+            health["fire_danger_ratings"] = "empty_feed"
+        elif district_matching in {"partial", "unmatched"}:
+            health["fire_danger_ratings"] = "district_unmatched"
+        elif missing_ratings:
+            health["fire_danger_ratings"] = "forecast_incomplete"
+    notes["missing_fire_danger_ratings"] = missing_ratings
     for government in config.governments:
         key = area_key("government", government) + "_ban"
         values[key] = None
@@ -168,17 +255,51 @@ def derive(config, store, now):
     values.update({f"{source}_health": state for source, state in health.items()})
     degraded = any(v != "ok" for v in health.values()) or any(notes.values())
     values["collector_health"] = "degraded" if degraded else "ok"
+    source_details = {}
+    for source in FEEDS:
+        snap = store.snapshot(source)
+        details = dict(store.metadata("diagnostics_" + source) or {})
+        details.setdefault("retrieval_status", "unknown_legacy" if snap else "missing")
+        details.setdefault("semantic_status", "legacy_snapshot" if snap else "missing")
+        if source == "fire_danger_ratings":
+            details.update(common)
+            details.update(
+                district_matching=district_matching,
+                missing_forecasts=missing_ratings,
+                matched_districts=sorted(matched_districts),
+            )
+        if source == "capau" and snap:
+            infos = [i for r in snap["payload"]["records"] for i in r["infos"]]
+            bad = [i for i in infos if i["expiry_anomaly"]]
+            reasons = {}
+            for info in bad:
+                reason = info.get("expiry_anomaly_reason", "legacy_expiry_anomaly")
+                reasons[reason] = reasons.get(reason, 0) + 1
+            details.update(
+                cap_alert_count=len(snap["payload"]["records"]),
+                cap_info_count=len(infos),
+                cap_expiry_anomalies=len(bad),
+                cap_expiry_anomaly_reasons=reasons,
+                cap_expiry_examples=[
+                    {
+                        k: i.get(k)
+                        for k in ("issued_raw", "expires_raw", "effective", "expires", "expiry_anomaly_reason")
+                    }
+                    for i in bad[:3]
+                ],
+                expiry_validation="anomalies" if bad else "ok",
+            )
+        source_details[source] = {
+            **details,
+            "health": health[source],
+            "last_success": store.state(source)["last_success"],
+            "last_error": store.state(source)["last_error"],
+            "source_time": (snap or {}).get("source_time"),
+        }
     return {
+        "rating_diagnostics": rating_diagnostics,
         "values": values,
-        "sources": {
-            s: {
-                "health": health[s],
-                "last_success": store.state(s)["last_success"],
-                "last_error": store.state(s)["last_error"],
-                "source_time": (store.snapshot(s) or {}).get("source_time"),
-            }
-            for s in FEEDS
-        },
+        "sources": source_details,
         "diagnostics": notes,
         "attribution": ATTRIBUTION,
         "computed_at": now,

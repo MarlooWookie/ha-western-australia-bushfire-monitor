@@ -48,7 +48,8 @@ def discovery(config):
             "name": name,
             "unique_id": f"{config.instance_id}_{key}",
             "state_topic": f"{base}/state",
-            "value_template": "{{ value_json.values." + key + " }}",
+            "value_template": "{% set v = value_json.get('values', {}).get('" + key + "') %}"
+            "{{ v if v is not none and (v is not string or v | trim != '') else 'unknown' }}",
             "availability": [{"topic": f"{base}/availability"}, {"topic": f"{base}/{key}/availability"}],
             "availability_mode": "all",
             "expire_after": 120,
@@ -64,8 +65,18 @@ def discovery(config):
         }
         if component == "binary_sensor":
             payload.update(payload_on="ON", payload_off="OFF")
-            payload["value_template"] = "{{ 'ON' if value_json.values." + key + " == true else 'OFF' }}"
+            payload["value_template"] = (
+                "{% set v = value_json.get('values', {}).get('" + key + "') %}"
+                "{{ 'ON' if v is sameas true else 'OFF' if v is sameas false else 'unknown' }}"
+            )
+        if key.startswith("district_") or key in {"fire_danger_today", "fire_danger_tomorrow"}:
+            payload["json_attributes_template"] = (
+                "{% set detail = value_json.get('rating_diagnostics', {}).get('" + key + "', {}) %}"
+                "{{ dict(value_json, **detail) | tojson }}"
+            )
         if unit:
+            # MQTT numeric sensors require the literal None sentinel for unknown.
+            payload["value_template"] = payload["value_template"].replace("else 'unknown'", "else 'None'")
             payload["unit_of_measurement"] = unit
         if key.endswith("health") or key == "cap_warning_area":
             payload["entity_category"] = "diagnostic"
@@ -124,6 +135,14 @@ class Publisher:
     def publish(self, state):
         if not self.connected.is_set():
             return
+        # Fail closed even if an upstream/legacy snapshot supplies blank strings.
+        state = {
+            **state,
+            "values": {
+                key: None if isinstance(value, str) and not value.strip() else value
+                for key, value in state["values"].items()
+            },
+        }
         try:
             if self.resync.is_set():
                 self._send(f"{self.base}/availability", "offline", True)
