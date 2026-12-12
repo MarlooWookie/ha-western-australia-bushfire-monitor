@@ -11,7 +11,7 @@
     "Fire",
     "Report of Smoke"
   ],
-  "poll_seconds": 600,
+  "poll_seconds": 300,
   "stale_seconds": 1800,
   "retention_days": 365,
   "retain_raw": true,
@@ -28,5 +28,11 @@
   "local_governments": [
     "Shire of Mundaring"
   ],
-  "mqtt_mode": "auto"
+  "mqtt_mode": "auto",
+  "research_enabled": true,
+  "bom_stations": ["95610", "94615", "94151"],
+  "bom_poll_seconds": 1800,
+  "research_snapshot_times": ["08:00", "12:00", "17:00", "22:00"],
+  "significant_rain_mm": 1.0,
+  "backup_daily": true
 }

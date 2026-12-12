@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0 — 2026-12-12
+
+- Added an optional research engine while keeping live monitoring independent.
+- Added schema migration 2 with normalized fire-weather revisions, BOM observations, incident and warning revisions, bans, research snapshots, daily summaries, locations and event-ready tables.
+- Added validated BOM IDW60801 observation collection for multiple five-digit WMO stations at a minimum 30-minute interval.
+- Added 08:00, 12:00, 17:00 and 22:00 AWST research snapshots, daily online backups, expanded CSV exports and collection diagnostics.
+- Calculate daily temperature, humidity, gust, cumulative-since-9am rainfall and dry-day statistics without summing repeated rainfall observations.
+- Added research diagnostic MQTT entities without changing existing unique IDs or entity definitions.
+- FBI, local-area fire weather, location forecasts, movement bans, road incidents, event imports and the historical web dashboard remain disabled until their source formats and access conditions are validated.
+
 ## 0.4.2 — 2026-12-07
 
 - Redesigned all six dashboard cards with compact readings, meaningful icons, responsive text and tap-to-open details.

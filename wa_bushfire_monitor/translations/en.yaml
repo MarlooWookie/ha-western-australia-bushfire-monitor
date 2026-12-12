@@ -1,4 +1,22 @@
 configuration:
+  research_enabled:
+    name: Enable historical research collection
+    description: Keep normalized revision history, scheduled AWST snapshots, daily summaries and research diagnostics. Live monitoring remains independent.
+  bom_stations:
+    name: BOM observation station WMO identifiers
+    description: Optional five-digit station identifiers from the official IDW60801 feed. For the theatre use 95610 (Bickley), 94615 (Gooseberry Hill) and 94151 (Perth Airport).
+  bom_poll_seconds:
+    name: BOM observation interval (seconds)
+    description: The official 72-hour observation product updates every 30 minutes. The minimum is 1800 seconds.
+  research_snapshot_times:
+    name: Research snapshot times (AWST)
+    description: One to twelve distinct 24-hour times. Defaults to 08:00, 12:00, 17:00 and 22:00.
+  significant_rain_mm:
+    name: Significant daily rainfall (mm)
+    description: Threshold used for dry-day statistics. Rain since 9am is cumulative and is never summed across observations.
+  backup_daily:
+    name: Back up research database daily
+    description: Write an online SQLite backup to persistent add-on storage once each AWST day while research collection is enabled.
   dashboard_cards:
     name: Install bundled dashboard cards
     description: Automatically install and update the six dashboard cards in Home Assistant. Uses the Home Assistant configuration-folder mount and resource API. Reload your browser after installation. Turning this off leaves existing cards in place. Save and restart after changing this option.

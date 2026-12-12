@@ -1,6 +1,6 @@
 # Western Australia dashboard cards
 
-Bundled with add-on **0.4.2**, experimental. Six reusable cards for your own dashboards; no separate repository, HACS installation or runtime dependencies.
+Bundled with add-on **0.5.0**, experimental. Six reusable cards for your own dashboards; no separate repository, HACS installation or runtime dependencies.
 
 ## Add a card
 

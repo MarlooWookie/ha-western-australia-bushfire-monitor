@@ -48,6 +48,7 @@ def make_server(
     location_reader=home_location,
     connection_status=None,
     card_status=None,
+    research_status=None,
 ):
     csrf = secrets.token_urlsafe(32)
 
@@ -108,6 +109,13 @@ def make_server(
                     connection_status()
                     if connection_status
                     else {"state": "unknown", "mode": "unknown", "message": "Connection status is not available."},
+                )
+            elif path == "/api/research":
+                self.send_json(
+                    200,
+                    research_status()
+                    if research_status
+                    else {"enabled": False, "status": "unavailable"},
                 )
             elif path == "/api/home-location":
                 try:

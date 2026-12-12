@@ -8,6 +8,7 @@ import logging
 import os
 from pathlib import Path
 import signal
+import sqlite3
 import sys
 from threading import Event, Thread
 import time
@@ -19,6 +20,7 @@ from .broker import ManagedPublisher
 from .card_install import CardInstaller
 from .parsers import parse
 from .storage import Store
+from .research import ResearchEngine, research_status
 from .settings import Settings
 from .web import make_server
 
@@ -38,12 +40,20 @@ def run(args):
         store = Store(args.database)
         store.startup(time.time())
         publisher = ManagedPublisher(config, store)
-        collector = Collector(config, store)
+        research = ResearchEngine(config, store)
+        research.backfill_existing()
+        collector = Collector(config, store, research=research)
         stop = Event()
         for signum in (signal.SIGTERM, signal.SIGINT):
             signal.signal(signum, lambda *_: stop.set())
         cards = CardInstaller(config.dashboard_cards)
-        web = make_server(settings, args.database, connection_status=publisher.status, card_status=cards.status)
+        web = make_server(
+            settings,
+            args.database,
+            connection_status=publisher.status,
+            card_status=cards.status,
+            research_status=lambda: research_status(config, store, time.time()),
+        )
         web_thread = Thread(target=web.serve_forever, daemon=True)
         web_thread.start()
         card_thread = Thread(target=cards.run, args=(stop,), daemon=True)
@@ -58,6 +68,8 @@ def run(args):
                     config = updated
                     collector.config = config
                     publisher.config = config
+                    research.config = config
+                    research.backfill_existing()
                     publisher.resync.set()
                 changed = False
                 publisher.refresh()
@@ -67,13 +79,20 @@ def run(args):
                     changed = collector.poll(source) or changed
                     # Refresh availability between requests even when a provider is slow.
                     if time.monotonic() - last_publish >= 30 or publisher.resync.is_set():
-                        publish_status(config, store, publisher, args.database)
+                        publish_status(config, store, publisher, args.database, research)
                         last_publish = time.monotonic()
+                if research.poll_bom():
+                    changed = True
                 if changed:
-                    publish_status(config, store, publisher, args.database)
+                    publish_status(config, store, publisher, args.database, research)
                     last_publish = time.monotonic()
                 if time.monotonic() - last_maintenance >= 3600:
-                    maintenance(config, store, args.export_directory)
+                    try:
+                        maintenance(config, store, args.export_directory, args.database)
+                        store.metadata("research_maintenance", {"status": "ok", "last_success": time.time()})
+                    except (OSError, sqlite3.Error):
+                        store.metadata("research_maintenance", {"status": "failed", "last_error": "database_write"})
+                        LOG.warning("Research maintenance failed; collection will continue")
                     last_maintenance = time.monotonic()
                 stop.wait(1)
         finally:
@@ -85,8 +104,10 @@ def run(args):
             store.close()
 
 
-def publish_status(config, store, publisher, database):
+def publish_status(config, store, publisher, database, research=None):
     state = derive(config, store, time.time())
+    if research and research.capture_due(state):
+        state = derive(config, store, time.time())
     state["mqtt_connection"] = publisher.status()
     path = Path(database).with_name("status.json")
     temp = path.with_suffix(".tmp")
@@ -95,14 +116,20 @@ def publish_status(config, store, publisher, database):
     publisher.publish(state)
 
 
-def maintenance(config, store, export_directory):
+def maintenance(config, store, export_directory, database=None):
     if config.export_daily:
         today = datetime.now(PERTH).date()
         if store.metadata("last_export_date") != today.isoformat():
             target = Path(export_directory)
             target.mkdir(parents=True, exist_ok=True)
             since = datetime.combine(today - timedelta(days=1), datetime.min.time(), PERTH).timestamp()
-            for table in ("snapshots", "attempts"):
+            tables = ["snapshots", "attempts"]
+            if config.research_enabled:
+                tables += [
+                    "fire_weather_forecasts", "weather_observations", "incident_revisions",
+                    "warning_revisions", "fire_bans", "research_snapshots",
+                ]
+            for table in tables:
                 path = target / f"{today.isoformat()}-{table}.csv"
                 if not path.exists():
                     temporary = path.with_suffix(".tmp")
@@ -110,6 +137,23 @@ def maintenance(config, store, export_directory):
                     store.export(temporary, table, since)
                     temporary.replace(path)
             store.metadata("last_export_date", today.isoformat())
+    if config.research_enabled and config.backup_daily and database:
+        today = datetime.now(PERTH).date().isoformat()
+        if store.metadata("last_research_backup") != today:
+            directory = Path(database).with_name("backups")
+            directory.mkdir(parents=True, exist_ok=True)
+            target = directory / f"research-{today}.sqlite3"
+            if not target.exists():
+                store.backup(target)
+            store.metadata("last_research_backup", today)
+            backup_cutoff = datetime.now(PERTH).date() - timedelta(days=config.retention_days)
+            for candidate in directory.glob("research-????-??-??.sqlite3"):
+                try:
+                    backup_date = datetime.strptime(candidate.stem.removeprefix("research-"), "%Y-%m-%d").date()
+                except ValueError:
+                    continue
+                if backup_date < backup_cutoff:
+                    candidate.unlink()
     store.prune(time.time() - config.retention_days * 86400)
 
 
@@ -128,7 +172,14 @@ def main():
         sub.add_argument("--database", default="/data/monitor.sqlite3")
         sub.add_argument("--output", required=True)
         if name == "export":
-            sub.add_argument("--table", choices=("snapshots", "attempts"), default="snapshots")
+            sub.add_argument(
+                "--table",
+                choices=(
+                    "snapshots", "attempts", "fire_weather_forecasts", "weather_observations",
+                    "incident_revisions", "warning_revisions", "fire_bans", "research_snapshots",
+                ),
+                default="snapshots",
+            )
             sub.add_argument("--since", type=float, default=0, help="UTC Unix timestamp, inclusive")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")

@@ -24,6 +24,11 @@ from wa_bushfire_monitor.mqtt import discovery, entities
         {"incident_types": ["unknown"]},
         {"mqtt_port": 0},
         {"some_secret": "value"},
+        {"bom_stations": ["Bickley"]},
+        {"bom_stations": ["95610", "95610"]},
+        {"bom_poll_seconds": 1799},
+        {"research_snapshot_times": ["8am"]},
+        {"significant_rain_mm": 0},
     ],
 )
 def test_invalid_options(config, changes):

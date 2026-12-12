@@ -2,7 +2,7 @@
 
 A local, open-source Home Assistant OS add-on (also called an app) for designated **Emergency WA** feeds, location-aware MQTT sensors and persistent research snapshots. Generic WA branding; usable for homes, venues and community organisations. The initial deployment is a theatre, but no theatre name, address or credentials are built in.
 
-**Version 0.4.2 — experimental.** ARM64 (`aarch64`, including Raspberry Pi 5) and AMD64 (`amd64`). Built and tested locally on both architectures; automatic MQTT setup on a physical HAOS host remains an acceptance step.
+**Version 0.5.0 — experimental.** ARM64 (`aarch64`, including Raspberry Pi 5) and AMD64 (`amd64`). Live monitoring works independently from the optional historical research engine. Automatic MQTT and research collection on a physical HAOS host remain acceptance steps.
 
 This is supplementary monitoring. A zero count means no matching incidents were listed in a successfully parsed, fresh feed. It does not establish that a location is safe. Continue checking [Emergency WA](https://www.emergency.wa.gov.au/) and official instructions.
 
@@ -79,6 +79,7 @@ Weather Chaser district/local FBI, BOM observations and DataQuoll are **not acti
 - [Theatre pilot configuration](examples/theatre-options.json)
 - [Dashboard installation and card meanings](docs/DASHBOARD.md)
 - [Example dashboard](examples/dashboard.yaml)
+- [Historical research collection](docs/RESEARCH.md)
 
 ## Licence and attribution
 
@@ -95,3 +96,7 @@ Version 0.4.1 fixes blank MQTT sensor states and adds fire danger extraction dia
 All six bundled cards now use compact readings and icons. The editor lists readable district/council/radius names and selects a single suitable source automatically. For Fire Danger, choose **Layout → Wide forecast**, then **Today and tomorrow** or **Five days — when published**. The validated RSS contained two days; extra dates remain **Not issued** until present.
 
 Update and restart the existing add-on, then reload each Home Assistant browser/app. Existing MQTT entities and selected card entities remain. See [card setup](docs/CARDS.md).
+
+### Optional research collection in 0.5.0
+
+Research collection is off by default. Enable it in add-on Configuration and optionally enter BOM station WMO identifiers. The theatre example uses Bickley `95610`, Gooseberry Hill `94615` and Perth Airport `94151`. Existing live sensors and unique IDs are unchanged. See [research setup, data semantics and blocked sources](docs/RESEARCH.md).

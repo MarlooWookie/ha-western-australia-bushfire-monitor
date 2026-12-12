@@ -44,7 +44,7 @@ jobs:
           platforms: ${{ matrix.platform }}
           build-args: |
             BUILD_ARCH=${{ matrix.arch }}
-            BUILD_VERSION=0.4.2
+            BUILD_VERSION=0.5.0
           load: true
           push: false
           tags: wa-bushfire-monitor:test

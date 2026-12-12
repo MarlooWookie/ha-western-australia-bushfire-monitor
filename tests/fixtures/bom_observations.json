@@ -1,0 +1,44 @@
+{
+  "observations": {
+    "notice": [{"copyright": "Synthetic format fixture; not provider data"}],
+    "header": [{
+      "refresh_message": "Issued at 12:30 pm WST Saturday 5 December 2026",
+      "ID": "IDW60801",
+      "name": "Test Station",
+      "time_zone": "WST",
+      "product_name": "Weather Observations"
+    }],
+    "data": [
+      {
+        "wmo": 95610,
+        "name": "Test Station",
+        "local_date_time_full": "20261205120000",
+        "aifstime_utc": "20261205040000",
+        "air_temp": 31.2,
+        "apparent_t": 29.8,
+        "dewpt": 10.1,
+        "rel_hum": 28,
+        "wind_dir": "ENE",
+        "wind_spd_kmh": 17,
+        "gust_kmh": 32,
+        "rain_trace": "2.4",
+        "press_msl": 1012.3
+      },
+      {
+        "wmo": 95610,
+        "name": "Test Station",
+        "local_date_time_full": "20261205113000",
+        "aifstime_utc": "20261205033000",
+        "air_temp": 30.1,
+        "apparent_t": 28.9,
+        "dewpt": 10.6,
+        "rel_hum": 31,
+        "wind_dir": "E",
+        "wind_spd_kmh": 15,
+        "gust_kmh": 28,
+        "rain_trace": "1.8",
+        "press_msl": 1012.8
+      }
+    ]
+  }
+}

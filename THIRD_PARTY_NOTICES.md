@@ -12,6 +12,12 @@ Attribution used in the product:
 
 This community software is not affiliated with, endorsed by or a replacement for DFES, Emergency WA or Home Assistant.
 
+## Bureau of Meteorology
+
+Optional research collection uses the Bureau's public `IDW60801` 72-hour station observation JSON product. Access and use remain subject to the [Bureau copyright notice](https://www.bom.gov.au/other/copyright.shtml) and [Anonymous FTP/data service guidance](https://www.bom.gov.au/catalogue/data-feeds.shtml). These products are described as free for personal or organisational, non-commercial use; redistribution restrictions still apply. The repository includes only a synthetic format fixture and no captured BOM observations.
+
+The add-on preserves the station/product identifiers and records the source in exports. It is not affiliated with or endorsed by the Bureau, and real-time observations may have limited quality control.
+
 ## Dependencies
 
 - Python: Python Software Foundation licence; [Python licensing](https://docs.python.org/3/license.html).
@@ -21,7 +27,7 @@ This community software is not affiliated with, endorsed by or a replacement for
 - Jinja2 3.1.6 (tests only): BSD-3-Clause; [project](https://github.com/pallets/jinja).
 - Docker base: official Python Alpine image; component licences remain applicable in the image.
 
-Development tools and optional test containers retain their own licences. Weather Chaser, BOM and DataQuoll data are not bundled or collected by this release.
+Development tools and optional test containers retain their own licences. Weather Chaser and DataQuoll data are not bundled or collected by this release.
 
 ## Observed-format regression fixtures
 

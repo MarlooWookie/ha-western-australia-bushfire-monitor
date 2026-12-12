@@ -24,6 +24,17 @@ def entities(config):
         "total_fire_ban": ("Total fire ban in selected councils", "binary_sensor", None),
         "collector_health": ("Collector health", "sensor", None),
     }
+    if config.research_enabled:
+        definitions.update(
+            research_collection_status=("Research collection status", "sensor", None),
+            research_last_success=("Research last success", "sensor", None),
+            research_days_collected=("Research days collected", "sensor", "d"),
+            research_missing_days=("Research missing days", "sensor", "d"),
+            research_completeness=("Research completeness", "sensor", "%"),
+            research_max_fbi=("Research maximum FBI", "sensor", None),
+            research_database_size=("Research database size", "sensor", "B"),
+            research_last_backup=("Research last backup", "sensor", None),
+        )
     definitions.update(
         {radius_key(r): (f"Listed incidents within {r:g} km", "sensor", "incidents") for r in config.radii_km}
     )
@@ -117,7 +128,7 @@ def discovery(config):
             # MQTT numeric sensors require the literal None sentinel for unknown.
             payload["value_template"] = payload["value_template"].replace("else 'unknown'", "else 'None'")
             payload["unit_of_measurement"] = unit
-        if key.endswith("health") or key == "cap_warning_area":
+        if key.endswith("health") or key == "cap_warning_area" or key.startswith("research_"):
             payload["entity_category"] = "diagnostic"
         result[f"{config.discovery_prefix}/{component}/{config.instance_id}/{key}/config"] = payload
     return result

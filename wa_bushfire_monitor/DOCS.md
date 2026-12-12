@@ -134,3 +134,9 @@ CAP diagnostic counts count information blocks. The response checked on 6 Decemb
 After updating, reload the Home Assistant browser/app. Search **Western Australia** in **Add card**. A single suitable sensor is chosen automatically; otherwise choose a readable district, council, radius or feed. Tap the reading for details.
 
 Fire Danger offers **Layout → Wide forecast** with two or five days. Five days includes today; unpublished dates show **Not issued**. The observed official RSS contains two days, so a five-day selection does not guarantee five available ratings. Existing entities and card selections are preserved.
+
+## Optional historical research
+
+Version 0.5.0 can retain normalized Emergency WA revisions, collect multiple official BOM observation stations, create four AWST research snapshots, calculate daily weather summaries, export CSVs and make daily SQLite backups. It is disabled by default and failures do not stop live monitoring.
+
+For the theatre pilot enable **Historical research collection** and enter station identifiers `95610`, `94615` and `94151`. Keep the observation interval at 1800 seconds or longer. Fire danger ratings are retained as issued categories; the add-on does not derive FBI values. The repository's `docs/RESEARCH.md` lists exact semantics and sources that remain blocked.

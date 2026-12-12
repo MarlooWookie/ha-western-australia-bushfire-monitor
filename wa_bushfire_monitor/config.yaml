@@ -1,5 +1,5 @@
 name: Western Australia Bushfire Monitor
-version: "0.4.2"
+version: "0.5.0"
 slug: wa_bushfire_monitor
 description: Local Emergency WA monitoring, MQTT sensors and historical snapshots
 arch:
@@ -38,6 +38,12 @@ options:
   export_daily: false
   mqtt_mode: auto
   dashboard_cards: true
+  research_enabled: false
+  bom_stations: []
+  bom_poll_seconds: 1800
+  research_snapshot_times: ["08:00", "12:00", "17:00", "22:00"]
+  significant_rain_mm: 1.0
+  backup_daily: true
   mqtt_host: core-mosquitto
   mqtt_port: 1883
   mqtt_username: ""
@@ -66,6 +72,14 @@ schema:
   export_daily: bool
   mqtt_mode: list(auto|manual)
   dashboard_cards: bool
+  research_enabled: bool
+  bom_stations:
+    - match(^[0-9]{5}$)
+  bom_poll_seconds: int(1800,86400)
+  research_snapshot_times:
+    - match(^(?:[01][0-9]|2[0-3]):[0-5][0-9]$)
+  significant_rain_mm: float(0.1,100)
+  backup_daily: bool
   mqtt_host: str
   mqtt_port: port
   mqtt_username: str

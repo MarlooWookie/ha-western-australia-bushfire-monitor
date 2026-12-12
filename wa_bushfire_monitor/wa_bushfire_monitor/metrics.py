@@ -278,6 +278,20 @@ def derive(config, store, now):
     values.update({f"{source}_health": state for source, state in health.items()})
     degraded = any(v != "ok" for v in health.values()) or any(notes.values())
     values["collector_health"] = "degraded" if degraded else "ok"
+    if config.research_enabled:
+        from .research import research_status
+
+        research = research_status(config, store, now)
+        values.update(
+            research_collection_status=research["status"],
+            research_last_success=research["last_success"],
+            research_days_collected=research["days_collected"],
+            research_missing_days=research["missing_days"],
+            research_completeness=research["completeness"],
+            research_max_fbi=research["max_fbi"],
+            research_database_size=research["database_size"],
+            research_last_backup=research["last_backup"],
+        )
     source_details = {}
     for source in FEEDS:
         snap = store.snapshot(source)
@@ -327,4 +341,5 @@ def derive(config, store, now):
         "attribution": ATTRIBUTION,
         "computed_at": now,
         "selected_areas": {"fire_districts": list(config.districts), "local_governments": list(config.governments)},
+        "research": research_status(config, store, now) if config.research_enabled else {"enabled": False, "status": "disabled"},
     }

@@ -38,6 +38,12 @@ class Config:
     export_daily: bool = False
     mqtt_mode: str = "auto"
     dashboard_cards: bool = True
+    research_enabled: bool = False
+    bom_stations: tuple[str, ...] = ()
+    bom_poll_seconds: int = 1800
+    research_snapshot_times: tuple[str, ...] = ("08:00", "12:00", "17:00", "22:00")
+    significant_rain_mm: float = 1.0
+    backup_daily: bool = True
     mqtt_host: str = "core-mosquitto"
     mqtt_port: int = 1883
     mqtt_username: str = field(default="", repr=False)
@@ -50,7 +56,10 @@ class Config:
         if set(data) - set(cls.__dataclass_fields__):
             raise ValueError("Unrecognised configuration option")
         data = dict(data)
-        for name in ("radii_km", "incident_types", "fire_districts", "local_governments"):
+        for name in (
+            "radii_km", "incident_types", "fire_districts", "local_governments",
+            "bom_stations", "research_snapshot_times",
+        ):
             if name in data:
                 if not isinstance(data[name], (list, tuple)):
                     raise ValueError(f"{name} must be a list")
@@ -74,6 +83,7 @@ class Config:
             ("poll_seconds", MIN_INTERVAL, 86400),
             ("stale_seconds", 600, 172800),
             ("retention_days", 1, 3650),
+            ("bom_poll_seconds", 1800, 86400),
             ("mqtt_port", 1, 65535),
         ):
             value = getattr(cfg, name)
@@ -93,7 +103,10 @@ class Config:
         allowed = {"Bushfire", "Fire", "Report of Smoke", "Burn Off", "Structure Fire", "Vehicle Fire"}
         if not cfg.incident_types or not set(cfg.incident_types) <= allowed:
             raise ValueError("Invalid incident_types")
-        for name in ("mqtt_tls", "retain_raw", "export_daily", "dashboard_cards"):
+        for name in (
+            "mqtt_tls", "retain_raw", "export_daily", "dashboard_cards",
+            "research_enabled", "backup_daily",
+        ):
             if type(getattr(cfg, name)) is not bool:
                 raise ValueError(f"Invalid {name}")
         for name in (
@@ -114,6 +127,25 @@ class Config:
                 raise ValueError(f"Invalid {name}; choose at most 30 areas")
             if len({n.strip().casefold() for n in names}) != len(names):
                 raise ValueError(f"Duplicate {name}")
+        if (
+            len(cfg.bom_stations) > 20
+            or any(not isinstance(value, str) or not re.fullmatch(r"\d{5}", value) for value in cfg.bom_stations)
+            or len(set(cfg.bom_stations)) != len(cfg.bom_stations)
+        ):
+            raise ValueError("BOM stations must be distinct five-digit WMO identifiers")
+        if (
+            not 1 <= len(cfg.research_snapshot_times) <= 12
+            or any(not isinstance(value, str) or not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", value) for value in cfg.research_snapshot_times)
+            or len(set(cfg.research_snapshot_times)) != len(cfg.research_snapshot_times)
+        ):
+            raise ValueError("Research snapshot times must be distinct 24-hour HH:MM values")
+        if (
+            isinstance(cfg.significant_rain_mm, bool)
+            or not isinstance(cfg.significant_rain_mm, (int, float))
+            or not math.isfinite(cfg.significant_rain_mm)
+            or not 0.1 <= cfg.significant_rain_mm <= 100
+        ):
+            raise ValueError("significant_rain_mm must be between 0.1 and 100")
         return cfg
 
     @property

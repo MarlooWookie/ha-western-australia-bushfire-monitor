@@ -133,6 +133,7 @@ def server(settings, store):
         location_reader=lambda: {"latitude": -31, "longitude": 116, "name": "Test home"},
         card_status=lambda: {"state": "installed", "message": "Cards installed."},
         connection_status=lambda: {"state": "connected", "mode": "auto", "message": "Connected automatically."},
+        research_status=lambda: {"enabled": True, "status": "ok", "days_collected": 3},
     )
     thread = threading.Thread(target=srv.serve_forever, daemon=True)
     thread.start()
@@ -169,6 +170,8 @@ def test_http_read_save_and_csrf(server, settings):
     assert b"DO-NOT-EXPOSE" not in body
     status, body, _ = request(server, "GET", "/api/cards", headers=headers)
     assert status == 200 and json.loads(body)["state"] == "installed"
+    status, body, _ = request(server, "GET", "/api/research", headers=headers)
+    assert status == 200 and json.loads(body)["days_collected"] == 3
 
 
 def test_http_requires_identity_and_allowlisted_path(server):
@@ -176,6 +179,7 @@ def test_http_requires_identity_and_allowlisted_path(server):
     assert request(server, "GET", "/api/home-location")[0] == 403
     assert request(server, "GET", "/api/connection")[0] == 403
     assert request(server, "GET", "/api/cards")[0] == 403
+    assert request(server, "GET", "/api/research")[0] == 403
     assert request(server, "GET", "/../../options.json")[0] == 404
     status, body, headers = request(server, "GET", "/")
     assert status == 200

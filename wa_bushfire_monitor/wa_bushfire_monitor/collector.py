@@ -72,10 +72,11 @@ def retry_delay(value, now):
 
 
 class Collector:
-    def __init__(self, config, store, transport=fetch, clock=time.time, monotonic=time.monotonic):
+    def __init__(self, config, store, transport=fetch, clock=time.time, monotonic=time.monotonic, research=None):
         self.config, self.store, self.transport, self.clock = config, store, transport, clock
         self.monotonic = monotonic
         self.next_monotonic = {}
+        self.research = research
 
     def poll(self, source):
         if self.monotonic() < self.next_monotonic.get(source, 0):
@@ -108,7 +109,7 @@ class Collector:
             delay = max(delay, min(86400, 300 * 2 ** min(8, failures + 1)))
         if response:
             delay = max(delay, retry_delay(response.headers.get("retry-after"), now))
-        self.store.finish(
+        snapshot_id = self.store.finish(
             attempt,
             source,
             now,
@@ -119,6 +120,16 @@ class Collector:
             error=error,
             retain_raw=self.config.retain_raw,
         )
+        if snapshot_id is not None and self.research is not None:
+            try:
+                self.research.ingest_emergency(source, payload, now)
+                self.store.finish_research("emergency:" + source, now, self.config.poll_seconds)
+                self.store.metadata("research_ingest_" + source, {"status": "ok", "last_success": now})
+            except Exception as exc:
+                # Research normalization must never stop live monitoring or replace its snapshot.
+                self.store.finish_research("emergency:" + source, now, self.config.poll_seconds, "database_write")
+                self.store.metadata("research_ingest_" + source, {"status": "failed", "last_error": "database_write"})
+                LOG.warning("%s: research normalization failed (%s)", source, type(exc).__name__)
         if source == "fire_danger_ratings" and not parse_diagnostics:
             parse_diagnostics = {"feed_items_received": None, "ratings_parsed": 0, "available_fire_districts": []}
         previous = self.store.metadata("diagnostics_" + source) or {}
