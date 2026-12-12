@@ -32,6 +32,8 @@ The captured CAP response contained **14 Actual/Public alerts with 14 informatio
 
 The fix retains conservative handling, adds reason counts and bounded timestamp examples, and also rejects expiry at/before effective time. Valid intervals use `effective <= now < expires`; exact expiry is not active. Tests cover that boundary and same-instant timestamps with different offsets. Contradictory intervals cannot establish an all-clear. RSS warnings and danger ratings remain independent of CAP. Minimal CAP fixtures remove actual identities, warning prose and locations.
 
+From 0.5.1, these known provider-content anomalies remain visible in CAP diagnostics and keep the CAP warning-area entity unavailable, but do not by themselves mark the overall collector unhealthy. The independent RSS warning feed continues to determine its own health and warning entities.
+
 ## Validation and upgrade
 
 - 156 Python tests, including real-response-derived forecasts, Jinja rendering, diagnostics and malformed/stale cases.

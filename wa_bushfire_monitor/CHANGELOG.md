@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.1 — 2026-12-12
+
+- Added Fire Danger card display choices for category, supplied FBI number, or both.
+- Added per-day FBI support to compact and wide forecasts without deriving numbers from rating categories.
+- Show `FBI unavailable` when the selected source has no validated numeric FBI.
+- Keep known equal issue/expiry CAP timestamp anomalies in CAP diagnostics without incorrectly degrading the overall Monitoring card when the primary warning feed and other sources are healthy.
+- Replace the misleading “Start the add-on” empty-card message with “No sensor found · Check the MQTT device”.
+- Add an automatic full-width Bushfire dashboard with current conditions, five-day forecast slots, all configured incident radii and Recorder-backed incident/distance trends.
+- Add readable installation, district and history-range controls; the dashboard requires no entity IDs and never charts missing readings as zero.
+- Preserved existing card configuration, MQTT unique IDs and the category-only default.
+
 ## 0.5.0 — 2026-12-12
 
 - Added an optional research engine while keeping live monitoring independent.

@@ -2,7 +2,7 @@
 
 A local, open-source Home Assistant OS add-on (also called an app) for designated **Emergency WA** feeds, location-aware MQTT sensors and persistent research snapshots. Generic WA branding; usable for homes, venues and community organisations. The initial deployment is a theatre, but no theatre name, address or credentials are built in.
 
-**Version 0.5.0 — experimental.** ARM64 (`aarch64`, including Raspberry Pi 5) and AMD64 (`amd64`). Live monitoring works independently from the optional historical research engine. Automatic MQTT and research collection on a physical HAOS host remain acceptance steps.
+**Version 0.5.1 — experimental.** ARM64 (`aarch64`, including Raspberry Pi 5) and AMD64 (`amd64`). Live monitoring works independently from the optional historical research engine. Automatic MQTT and research collection on a physical HAOS host remain acceptance steps.
 
 This is supplementary monitoring. A zero count means no matching incidents were listed in a successfully parsed, fresh feed. It does not establish that a location is safe. Continue checking [Emergency WA](https://www.emergency.wa.gov.au/) and official instructions.
 
@@ -51,7 +51,7 @@ Alternatively, copy the `wa_bushfire_monitor` folder to `/addons/wa_bushfire_mon
 
 ## Cards for your own dashboards
 
-The add-on includes and automatically installs six **Western Australia dashboard cards**. After Open Web UI reports **Cards installed**, reload Home Assistant and use **Edit dashboard → Add card** to add individual cards wherever you want. Each has a visual sensor selector: fire danger, fire bans, bushfire warnings, nearby incidents, nearest incident and monitoring health.
+The add-on includes and automatically installs seven **Western Australia dashboard cards**. The full **Bushfire dashboard** discovers the installation, district and incident sensors automatically and adds useful Home Assistant Recorder charts without entity IDs. Six smaller cards remain available for fire danger, fire bans, bushfire warnings, nearby incidents, nearest incident and monitoring health.
 
 [Add cards to your dashboard](docs/CARDS.md). No separate card download or HACS installation is required. Installation uses writable Home Assistant configuration access and its resource API. A newly created `www` folder requires a one-time Home Assistant restart; YAML-managed resources require the entry shown in Open Web UI. Live Home Assistant frontend verification remains a pilot step.
 
@@ -93,10 +93,16 @@ Version 0.4.1 fixes blank MQTT sensor states and adds fire danger extraction dia
 
 ### Updating to 0.4.2
 
-All six bundled cards now use compact readings and icons. The editor lists readable district/council/radius names and selects a single suitable source automatically. For Fire Danger, choose **Layout → Wide forecast**, then **Today and tomorrow** or **Five days — when published**. The validated RSS contained two days; extra dates remain **Not issued** until present.
+All bundled cards use compact readings and icons. Start with **Western Australia · Bushfire dashboard** for an automatic overview and 24-hour, 7-day or 30-day incident trends. The smaller-card editors list readable district/council/radius names and select a single suitable source automatically. For Fire Danger, choose **Layout → Wide forecast**, then **Today and tomorrow** or **Five days — when published**. The validated RSS contained two days; extra dates remain **Not issued** until present.
 
 Update and restart the existing add-on, then reload each Home Assistant browser/app. Existing MQTT entities and selected card entities remain. See [card setup](docs/CARDS.md).
 
 ### Optional research collection in 0.5.0
 
 Research collection is off by default. Enable it in add-on Configuration and optionally enter BOM station WMO identifiers. The theatre example uses Bickley `95610`, Gooseberry Hill `94615` and Perth Airport `94151`. Existing live sensors and unique IDs are unchanged. See [research setup, data semantics and blocked sources](docs/RESEARCH.md).
+
+### Fire Behaviour Index display in 0.5.1
+
+The Fire Danger card editor now offers **Category only**, **FBI number**, and **Category and FBI**. It displays only an FBI supplied by a validated source. The current Emergency WA RSS feed provides category ratings but no numeric FBI, so FBI modes show **FBI unavailable** until such a source is configured.
+
+Known CAP records whose expiry equals their issue time remain unusable for CAP warning-area calculations and are retained in diagnostics. They no longer make the overall Monitoring card report a failure when the independent RSS warning feed and all collection sources are healthy.

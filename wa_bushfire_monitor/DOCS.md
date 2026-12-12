@@ -135,6 +135,8 @@ After updating, reload the Home Assistant browser/app. Search **Western Australi
 
 Fire Danger offers **Layout → Wide forecast** with two or five days. Five days includes today; unpublished dates show **Not issued**. The observed official RSS contains two days, so a five-day selection does not guarantee five available ratings. Existing entities and card selections are preserved.
 
+Use **Show** in the Fire Danger card editor to choose **Category only**, **FBI number**, or **Category and FBI**. Numeric FBI values are displayed only when supplied by a validated source. The current Emergency WA RSS has no FBI number, so FBI modes show **FBI unavailable** rather than estimating one from the category.
+
 ## Optional historical research
 
 Version 0.5.0 can retain normalized Emergency WA revisions, collect multiple official BOM observation stations, create four AWST research snapshots, calculate daily weather summaries, export CSVs and make daily SQLite backups. It is disabled by default and failures do not stop live monitoring.

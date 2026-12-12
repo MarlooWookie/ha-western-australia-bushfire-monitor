@@ -1,4 +1,4 @@
-/* Western Australia Bushfire Cards 0.4.2 — MIT. No network requests or dependencies. */
+/* Western Australia Bushfire Cards 0.5.1 — MIT. No network requests or dependencies. */
 (() => {
   const definitions = {
     'fire-danger': ['Fire danger', 'fire', 'sensor', 'District and day'],
@@ -9,6 +9,18 @@
     'feed-health': ['Monitoring', 'database-clock', 'sensor', 'Feed'],
   };
   const result = (label, tone, detail='') => ({label, tone, detail});
+  function fbiNumber(value) {
+    if (value===null || value===undefined || value==='') return null;
+    const number=Number(value);
+    return Number.isFinite(number) && number>=0 ? number : null;
+  }
+  function fireLabel(display,fbi,mode='category') {
+    if (display.tone==='unknown' || display.label==='Not issued') return display;
+    const number=fbiNumber(fbi),fbiLabel=number===null?'FBI unavailable':`FBI ${number.toLocaleString(undefined,{maximumFractionDigits:1})}`;
+    if (mode==='fbi') return result(fbiLabel,display.tone);
+    if (mode==='both') return result(`${display.label} · ${fbiLabel}`,display.tone);
+    return display;
+  }
   function describe(kind, entity) {
     if (!entity) return result('Unavailable', 'unknown');
     const value=String(entity.state ?? '').trim();
@@ -71,6 +83,42 @@
     if (kind==='feed-health' && choices.some(x=>x.preferred)) choices=choices.filter(x=>x.preferred);
     return choices.length===1 ? choices[0].value : undefined;
   }
+  function dashboardSources(hass,config={}) {
+    const all=Object.entries(hass?.states || {}).flatMap(([id,state])=>{
+      const meta=state.attributes?.bushfire_card;
+      return meta?.kind ? [{id,state,meta}] : [];
+    });
+    const instances=[...new Map(all.map(x=>[x.meta.instance || 'default',{value:x.meta.instance || 'default',label:x.meta.location || x.meta.instance || 'Bushfire monitor'}])).values()];
+    const instance=config.instance || (instances.length===1?instances[0].value:'');
+    const selected=all.filter(x=>(x.meta.instance || 'default')===instance);
+    const districts=[...new Set(selected.filter(x=>x.meta.kind==='fire-danger' && x.meta.period==='Today' && !x.meta.legacy).map(x=>x.meta.label))].sort();
+    const district=config.district || (districts.length===1?districts[0]:'');
+    const find=(kind,predicate=()=>true)=>selected.find(x=>x.meta.kind===kind && predicate(x));
+    const danger=find('fire-danger',x=>x.meta.period==='Today' && !x.meta.legacy && (!district || x.meta.label===district)) ||
+      find('fire-danger',x=>x.meta.period==='Today' && (!district || x.meta.label===district));
+    const incidents=selected.filter(x=>x.meta.kind==='nearby-incidents').sort((a,b)=>{
+      const radius=x=>Number(x.meta.label.match(/[\d.]+/)?.[0] || 0);return radius(a)-radius(b);
+    });
+    return {instances,instance,districts,district,danger,warning:find('bushfire-warning'),
+      ban:find('fire-ban',x=>x.meta.legacy) || find('fire-ban'),incidents,nearest:find('nearest-incident'),
+      health:find('feed-health',x=>x.meta.preferred==='yes') || find('feed-health')};
+  }
+  function historySeries(rows,entityId) {
+    const list=Array.isArray(rows?.[0])?rows.find(group=>group?.[0]?.entity_id===entityId) || []:[];
+    return list.flatMap(row=>{
+      const value=Number(row.state),time=Date.parse(row.last_changed || row.last_updated || '');
+      return Number.isFinite(value) && Number.isFinite(time) && value>=0 ? [{value,time}] : [];
+    }).sort((a,b)=>a.time-b.time);
+  }
+  function sparklinePoints(series,width=300,height=54) {
+    if (!series.length) return '';
+    const minTime=series[0].time,maxTime=series.at(-1).time,min=Math.min(...series.map(x=>x.value)),max=Math.max(...series.map(x=>x.value));
+    return series.map((point,index)=>{
+      const x=maxTime===minTime?width/2:(point.time-minTime)/(maxTime-minTime)*width;
+      const y=max===min?height/2:height-(point.value-min)/(max-min)*height;
+      return `${index?'L':'M'}${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+  }
   function contextLabel(kind,entity,id) {
     const a=entity?.attributes || {};
     if (kind==='fire-danger') return forecastContext(entity,id).district;
@@ -79,8 +127,9 @@
       const bad=Object.entries(a.sources || {}).find(([,source])=>source.health && source.health!=='ok');
       const names={warnings:'Warnings',incidents:'Incidents',fire_danger_ratings:'Fire danger',total_fire_bans:'Fire bans',capau:'CAP warnings'};
       if (bad) return `${names[bad[0]] || 'Feed'}: ${bad[1].health.replaceAll('_',' ')}`;
-      if (a.diagnostics?.cap_expiry_anomalies) return 'Warning dates invalid';
       if (a.diagnostics?.missing_fire_danger_ratings) return 'Forecast missing';
+      if (a.diagnostics?.incidents_without_location) return 'Incident locations incomplete';
+      if (a.diagnostics?.unrecognised_incident_types) return 'New incident type';
     }
     if (a.bushfire_card?.label) return a.bushfire_card.label;
     const name=(a.friendly_name || '').replace(/^Western Australia Bushfire Monitor\s*/i,'');
@@ -90,7 +139,7 @@
     if (kind==='bushfire-warning') return 'At your location';
     return name.replace(/ feed health$/i,'').replace(/^Collector health$/i,'All feeds') || 'Selected feed';
   }
-  function forecastRows(entity,days,today) {
+  function forecastRows(entity,days,today,valueDisplay='category') {
     if (!today) {
       const parts=new Intl.DateTimeFormat('en-AU',{timeZone:'Australia/Perth',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
       const date=Object.fromEntries(parts.map(p=>[p.type,p.value]));today=`${date.year}-${date.month}-${date.day}`;
@@ -102,9 +151,9 @@
       const key=date.toISOString().slice(0,10),match=series.find(row=>row.date===key);
       const caption=i===0?'Today':i===1?'Tomorrow':new Intl.DateTimeFormat('en-AU',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).format(date);
       let display=result('Unavailable','unknown');
-      if (available && match?.status==='ok') display=describe('fire-danger',{state:match.rating});
+      if (available && match?.status==='ok') display=fireLabel(describe('fire-danger',{state:match.rating}),match.fbi,valueDisplay);
       else if (available && match?.status==='not_issued') display=result('Not issued','unknown');
-      else if (available && !series.length && entity.attributes?.forecast_target_date===key) display=describe('fire-danger',entity);
+      else if (available && !series.length && entity.attributes?.forecast_target_date===key) display=fireLabel(describe('fire-danger',entity),entity.attributes?.fire_behaviour_index ?? entity.attributes?.fbi,valueDisplay);
       return {date:key,caption,...display};
     });
   }
@@ -144,6 +193,7 @@
       if (config.name!=null && typeof config.name!=='string') throw new Error('Card title must be text.');
       if (config.view!=null && !['compact','forecast'].includes(config.view)) throw new Error('Choose compact or forecast view.');
       if (config.forecast_days!=null && ![2,5].includes(Number(config.forecast_days))) throw new Error('Choose 2 or 5 forecast days.');
+      if (config.value_display!=null && !['category','fbi','both'].includes(config.value_display)) throw new Error('Choose category, FBI or both.');
       this._config={...config};this._autoEntity=undefined;this.render();
     }
     set hass(hass) {this._hass=hass;this.render();}
@@ -159,10 +209,13 @@
       const entity=this._hass?.states?.[this._entityId],display=describe(kind,entity);
       const title=this._config.name?.trim() || def[0];
       let label=display.label,context=contextLabel(kind,entity,this._entityId);
+      if (kind==='fire-danger' && entity) {
+        label=fireLabel(display,entity.attributes?.fire_behaviour_index ?? entity.attributes?.fbi,this._config.value_display).label;
+      }
       if (!entity && !this._entityId) {
         const choices=candidates(this._hass,kind);
-        label=choices.length?'Choose '+(kind==='fire-danger'?'a district':kind==='nearby-incidents'?'a radius':kind==='fire-ban'?'a council':'a source'):'No data yet';
-        context=choices.length?'Select in card settings':'Start the Bushfire Monitor add-on';
+        label=choices.length?'Choose '+(kind==='fire-danger'?'a district':kind==='nearby-incidents'?'a radius':kind==='fire-ban'?'a council':'a source'):'No sensor found';
+        context=choices.length?'Select in card settings':'Check the MQTT device';
       } else if (!entity) context='Selected sensor missing';
       root.querySelector('.body').className=`body ${display.tone}${label.length>9?' long':''}`;
       root.querySelector('ha-icon').setAttribute('icon',`mdi:${def[1]}`);
@@ -179,7 +232,7 @@
       root.querySelector('.value').hidden=wide;root.querySelector('.period').hidden=wide || !period;
       if (wide) {
         root.querySelector('.body').className='body neutral wide';
-        const rows=forecastRows(entity,Number(this._config.forecast_days || 2));
+        const rows=forecastRows(entity,Number(this._config.forecast_days || 2),undefined,this._config.value_display || 'category');
         forecast.className='forecast'+(rows.length===5?' five':'');
         forecast.replaceChildren();
         for (const row of rows) {
@@ -219,15 +272,80 @@
       form.schema=[{name:'entity',required:true,selector:{select:{options,mode:'dropdown'}}},{name:'name',selector:{text:{}}}];
       if (kind==='fire-danger') {
         form.schema.push({name:'view',selector:{select:{options:[{value:'compact',label:'Compact — one day'},{value:'forecast',label:'Wide forecast'}],mode:'dropdown'}}});
+        form.schema.push({name:'value_display',selector:{select:{options:[{value:'category',label:'Category only'},{value:'fbi',label:'FBI number'},{value:'both',label:'Category and FBI'}],mode:'dropdown'}}});
         if (this._config.view==='forecast') form.schema.push({name:'forecast_days',selector:{select:{options:[{value:'2',label:'Today and tomorrow'},{value:'5',label:'Five days — when published'}],mode:'dropdown'}}});
       }
-      form.computeLabel=s=>({entity:def[3],name:'Title (optional)',view:'Layout',forecast_days:'Forecast days'})[s.name];
-      this.shadowRoot.querySelector('p').textContent=options.length?'':'No readings found. Start or update the Bushfire Monitor add-on, then reopen this editor.';
+      form.computeLabel=s=>({entity:def[3],name:'Title (optional)',view:'Layout',value_display:'Show',forecast_days:'Forecast days'})[s.name];
+      this.shadowRoot.querySelector('p').textContent=options.length?'':'No compatible sensor found. Check the add-on is running and its MQTT device entities are available, then reopen this editor.';
       this.shadowRoot.querySelector('p').hidden=options.length>0;
-      form.hass=this._hass;form.data={...this._config,...(kind==='fire-danger'?{view:this._config.view || 'compact',forecast_days:String(this._config.forecast_days || 2)}:{})};
+      form.hass=this._hass;form.data={...this._config,...(kind==='fire-danger'?{view:this._config.view || 'compact',value_display:this._config.value_display || 'category',forecast_days:String(this._config.forecast_days || 2)}:{})};
     }
   }
+  const dashboardStyle=`
+    :host{display:block}ha-card{overflow:hidden;border-radius:var(--ha-card-border-radius,16px)}
+    .dashboard{padding:18px;color:var(--primary-text-color,#212121)}.dashboard-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+    .dashboard-title{font-size:20px;font-weight:700}.location{font-size:13px;color:var(--secondary-text-color,#666)}
+    .status{display:grid;grid-template-columns:2fr repeat(3,minmax(0,1fr));gap:10px}.panel{min-width:0;padding:12px;border-radius:12px;background:var(--secondary-background-color,rgba(127,127,127,.08));border-top:3px solid var(--accent,var(--primary-color,#1685a5))}
+    .panel-title{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--secondary-text-color,#666)}.panel-title ha-icon{--mdc-icon-size:18px;color:var(--accent)}
+    .panel-value{display:block;margin-top:6px;font-size:20px;font-weight:700;line-height:1.15}.panel-context{display:block;margin-top:4px;font-size:12px;color:var(--secondary-text-color,#666);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .moderate{--accent:#59a14f}.high{--accent:#d9a200}.extreme{--accent:#e46d28}.catastrophic{--accent:#cf3038}.healthy{--accent:#59a14f}.unknown{--accent:var(--disabled-text-color,#888)}
+    .forecast-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}.forecast-day{padding:7px;border-radius:8px;background:var(--card-background-color,#fff);border-left:3px solid var(--accent)}
+    .forecast-day small{display:block;color:var(--secondary-text-color,#666)}.forecast-day strong{font-size:13px;line-height:1.2}
+    .section-title{font-size:13px;font-weight:700;margin:18px 0 9px}.incident-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.metric{display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid var(--divider-color,rgba(127,127,127,.2));border-radius:10px}
+    .metric ha-icon{color:var(--primary-color);--mdc-icon-size:20px}.metric strong{display:block;font-size:18px}.metric small{display:block;color:var(--secondary-text-color,#666)}
+    .trends{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.trend{border:1px solid var(--divider-color,rgba(127,127,127,.2));border-radius:10px;padding:10px 12px;min-width:0}.trend-head{display:flex;justify-content:space-between;gap:8px;font-size:12px}.trend-head span:last-child{color:var(--secondary-text-color,#666)}
+    svg{display:block;width:100%;height:58px;margin-top:7px;overflow:visible}.spark{fill:none;stroke:var(--primary-color,#1685a5);stroke-width:2;vector-effect:non-scaling-stroke}.empty{font-size:12px;color:var(--secondary-text-color,#666);padding:18px 0 8px}.monitor{display:flex;align-items:center;gap:7px;margin-top:14px;font-size:12px;color:var(--secondary-text-color,#666)}.monitor ha-icon{--mdc-icon-size:16px}
+    @media(max-width:700px){.dashboard{padding:14px}.status{grid-template-columns:repeat(2,minmax(0,1fr))}.status .danger{grid-column:1/-1}.trends{grid-template-columns:1fr}.forecast-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  `;
+  class BushfireDashboard extends HTMLElement {
+    constructor(){super();this.attachShadow({mode:'open'});this._history={};this._historyKey='';}
+    setConfig(config){
+      if(config.history_hours!=null && ![24,168,720].includes(Number(config.history_hours))) throw new Error('Choose 24 hours, 7 days or 30 days.');
+      this._config={...config};this._history={};this._historyKey='';this.render();
+    }
+    set hass(hass){this._hass=hass;this.render();this.loadHistory();}
+    getCardSize(){return 8;}getGridOptions(){return {columns:12,min_columns:6,rows:'auto'};}
+    static getStubConfig(){return {history_hours:24};}
+    static getConfigElement(){return document.createElement('western-australia-bushfire-dashboard-editor');}
+    tile(kind,item,title,icon){
+      const display=describe(kind,item?.state),context=item?contextLabel(kind,item.state,item.id):'No sensor found';
+      return `<div class="panel ${kind==='fire-danger'?'danger ':''}${display.tone}"><span class="panel-title"><ha-icon icon="mdi:${icon}"></ha-icon>${title}</span><span class="panel-value"></span><span class="panel-context"></span>${kind==='fire-danger'?'<span class="forecast-strip"></span>':''}</div>`;
+    }
+    render(){
+      if(!this._config || !this._hass)return;const sources=dashboardSources(this._hass,this._config),hours=Number(this._config.history_hours||24);
+      const location=sources.instances.find(x=>x.value===sources.instance)?.label || 'Choose an installation';
+      this.shadowRoot.innerHTML=`<style>${dashboardStyle}</style><ha-card><div class="dashboard"><div class="dashboard-head"><span><span class="dashboard-title"></span><span class="location"></span></span></div><div class="status">${this.tile('fire-danger',sources.danger,'Fire danger','fire')}${this.tile('bushfire-warning',sources.warning,'Warning','alert-outline')}${this.tile('fire-ban',sources.ban,'Fire ban','fire-off')}${this.tile('nearest-incident',sources.nearest,'Nearest incident','map-marker-distance')}</div><div class="section-title">Nearby incidents</div><div class="incident-row"></div><div class="section-title">History · ${hours===24?'24 hours':hours===168?'7 days':'30 days'}</div><div class="trends"></div><div class="monitor"><ha-icon icon="mdi:database-clock"></ha-icon><span></span></div></div></ha-card>`;
+      this.shadowRoot.querySelector('.dashboard-title').textContent=this._config.name?.trim()||'Bushfire overview';
+      this.shadowRoot.querySelector('.location').textContent=location;
+      const panels=this.shadowRoot.querySelector('.status').children || [];
+      [[sources.danger,'fire-danger'],[sources.warning,'bushfire-warning'],[sources.ban,'fire-ban'],[sources.nearest,'nearest-incident']].forEach(([item,kind],i)=>{
+        const display=describe(kind,item?.state),panel=panels[i];if(!panel)return;
+        panel.querySelector('.panel-value').textContent=display.label;panel.querySelector('.panel-context').textContent=item?contextLabel(kind,item.state,item.id):'No sensor found';
+        if(kind==='fire-danger'){const strip=panel.querySelector('.forecast-strip');for(const row of forecastRows(item?.state,5,undefined,this._config.value_display||'category')){const day=document.createElement('span');day.className='forecast-day '+row.tone;const small=document.createElement('small');small.textContent=row.caption;const strong=document.createElement('strong');strong.textContent=row.label;day.append(small);day.append(strong);strip.append(day);}}
+      });
+      const incidentRow=this.shadowRoot.querySelector('.incident-row');for(const item of sources.incidents){const display=describe('nearby-incidents',item.state),metric=document.createElement('div');metric.className='metric';metric.innerHTML='<ha-icon icon="mdi:map-marker-radius"></ha-icon><span><strong></strong><small></small></span>';metric.querySelector('strong').textContent=display.label;metric.querySelector('small').textContent=item.meta.label;incidentRow.append(metric);}
+      if(!sources.incidents.length){const empty=document.createElement('span');empty.className='empty';empty.textContent='No incident-radius sensors found';incidentRow.append(empty);}
+      this.renderTrends(sources);
+      const health=describe('feed-health',sources.health?.state);this.shadowRoot.querySelector('.monitor span').textContent=`Monitoring: ${health.label}`;
+    }
+    renderTrends(sources){
+      const trends=this.shadowRoot.querySelector('.trends');if(!trends)return;trends.replaceChildren();const items=[...sources.incidents.slice(-1),...(sources.nearest?[sources.nearest]:[])];
+      for(const item of items){const series=this._history[item.id]||[],trend=document.createElement('div');trend.className='trend';trend.innerHTML='<div class="trend-head"><span></span><span></span></div><svg viewBox="0 0 300 58" preserveAspectRatio="none" role="img"><path class="spark"></path></svg><div class="empty" hidden></div>';trend.querySelector('.trend-head span').textContent=item.meta.kind==='nearby-incidents'?'Incident count':'Nearest incident';trend.querySelector('.trend-head span:last-child').textContent=item.meta.label;trend.querySelector('.spark').setAttribute('d',sparklinePoints(series,300,54));trend.querySelector('svg').hidden=series.length<2;trend.querySelector('.empty').hidden=series.length>=2;trend.querySelector('.empty').textContent=series.length?'More history needed':'No recorded history yet';trends.append(trend);}
+      if(!items.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='History appears when incident sensors are available.';trends.append(empty);}
+    }
+    async loadHistory(){
+      if(!this._hass?.callApi || !this._config)return;const sources=dashboardSources(this._hass,this._config),ids=[...sources.incidents.slice(-1),...(sources.nearest?[sources.nearest]:[])].map(x=>x.id),hours=Number(this._config.history_hours||24),key=ids.join(',')+'|'+hours;if(!ids.length||key===this._historyKey)return;this._historyKey=key;
+      const start=new Date(Date.now()-hours*3600000).toISOString();try{const rows=await this._hass.callApi('GET',`history/period/${start}?filter_entity_id=${encodeURIComponent(ids.join(','))}&minimal_response&no_attributes`);this._history=Object.fromEntries(ids.map(id=>[id,historySeries(rows,id)]));this.renderTrends(sources);}catch(_error){this._history={};this.renderTrends(sources);}
+    }
+  }
+  class BushfireDashboardEditor extends HTMLElement {
+    constructor(){super();this.attachShadow({mode:'open'});}
+    setConfig(config){this._config={...config};this.update();}set hass(hass){this._hass=hass;this.update();}
+    update(){if(!this._config||!this._hass)return;const sources=dashboardSources(this._hass,this._config);let form=this.shadowRoot.querySelector('ha-form');if(!form){form=document.createElement('ha-form');form.addEventListener('value-changed',event=>{event.stopPropagation();this._config={...this._config,...event.detail.value};this.dispatchEvent(new CustomEvent('config-changed',{detail:{config:this._config},bubbles:true,composed:true}));});this.shadowRoot.append(form);}form.schema=[{name:'instance',selector:{select:{options:sources.instances,mode:'dropdown'}}},{name:'district',selector:{select:{options:sources.districts.map(value=>({value,label:value})),mode:'dropdown'}}},{name:'history_hours',selector:{select:{options:[{value:'24',label:'24 hours'},{value:'168',label:'7 days'},{value:'720',label:'30 days'}],mode:'dropdown'}}},{name:'value_display',selector:{select:{options:[{value:'category',label:'Category only'},{value:'fbi',label:'FBI number'},{value:'both',label:'Category and FBI'}],mode:'dropdown'}}},{name:'name',selector:{text:{}}}];form.computeLabel=s=>({instance:'Installation',district:'Fire weather district',history_hours:'History range',value_display:'Fire danger display',name:'Title (optional)'})[s.name];form.hass=this._hass;form.data={...this._config,instance:sources.instance,district:sources.district,history_hours:String(this._config.history_hours||24),value_display:this._config.value_display||'category'};}
+  }
   if (!customElements.get('western-australia-bushfire-card-editor')) customElements.define('western-australia-bushfire-card-editor',BushfireEditor);
+  if (!customElements.get('western-australia-bushfire-dashboard-editor')) customElements.define('western-australia-bushfire-dashboard-editor',BushfireDashboardEditor);
+  if (!customElements.get('western-australia-bushfire-dashboard')) customElements.define('western-australia-bushfire-dashboard',BushfireDashboard);
   window.customCards=window.customCards || [];
   for(const [kind,def] of Object.entries(definitions)){
     const tag=`western-australia-${kind}`;if(customElements.get(tag)) continue;
@@ -235,4 +353,5 @@
     customElements.define(tag,Card);
     window.customCards.push({type:tag,name:`Western Australia · ${def[0]}`,description:`${def[3]}. Tap for details.`,preview:true,documentationURL:'https://github.com/MarlooWookie/ha-western-australia-bushfire-monitor/blob/main/docs/CARDS.md'});
   }
+  if(!window.customCards.some(x=>x.type==='western-australia-bushfire-dashboard')) window.customCards.unshift({type:'western-australia-bushfire-dashboard',name:'Western Australia · Bushfire dashboard',description:'Current conditions and useful incident history. No entity IDs required.',preview:true,documentationURL:'https://github.com/MarlooWookie/ha-western-australia-bushfire-monitor/blob/main/docs/CARDS.md'});
 })();

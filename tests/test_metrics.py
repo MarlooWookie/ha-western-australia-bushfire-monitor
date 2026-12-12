@@ -115,6 +115,17 @@ def test_cap_anomaly_cannot_clear_rss_warning(config, store):
     assert values["warning_area"] is True
 
 
+def test_cap_timestamp_anomaly_does_not_degrade_otherwise_healthy_monitor(config, store):
+    populate(store)
+    body = fixture("capau.xml").replace(b"18:00:00", b"11:00:00")
+    ingest(store, "capau", None, body=body, now=NOW + 600)
+    state = derive(config, store, NOW + 600)
+    assert state["diagnostics"]["cap_expiry_anomalies"] == 1
+    assert state["values"]["cap_warning_area"] is None
+    assert state["values"]["warning_area"] is True
+    assert state["values"]["collector_health"] == "ok"
+
+
 def test_cap_expired_and_future():
     records = parse("capau", fixture("capau.xml"))["records"]
     assert _cap_inside(records, (-31, 116), NOW + 86400) is False

@@ -1,6 +1,7 @@
 from dataclasses import replace
 import json
 import sqlite3
+from datetime import datetime
 
 import pytest
 
@@ -10,6 +11,7 @@ from wa_bushfire_monitor.parsers import parse
 from wa_bushfire_monitor.research import ResearchEngine, parse_bom_observations, research_status
 from wa_bushfire_monitor.collector import Response
 from wa_bushfire_monitor.storage import Store
+from wa_bushfire_monitor.metrics import PERTH, _forecast
 
 
 def test_bom_observed_format_and_cumulative_rain(store, config):
@@ -117,3 +119,13 @@ def test_version_one_database_migrates_in_place(tmp_path):
         assert migrated.db.execute("SELECT COUNT(*) FROM research_snapshots").fetchone()[0] == 0
     finally:
         migrated.close()
+
+
+def test_fbi_is_passed_through_only_when_source_supplies_a_number():
+    day = datetime.fromtimestamp(NOW, PERTH).date()
+    base = {"date": day.isoformat(), "district": "Test", "rating": "High", "issued": NOW - 3600}
+    assert _forecast([base], [base], day, "ok", "ok", NOW)["fbi"] is None
+    supplied = {**base, "fbi": 37}
+    assert _forecast([supplied], [supplied], day, "ok", "ok", NOW)["fbi"] == 37
+    invalid = {**base, "fbi": "37"}
+    assert _forecast([invalid], [invalid], day, "ok", "ok", NOW)["fbi"] is None

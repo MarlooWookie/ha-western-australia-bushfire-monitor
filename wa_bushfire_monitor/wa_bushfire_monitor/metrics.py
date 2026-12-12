@@ -2,6 +2,7 @@
 
 from datetime import datetime, timedelta
 import hashlib
+import math
 import re
 from zoneinfo import ZoneInfo
 
@@ -121,9 +122,12 @@ def _forecast(records, district_records, day, health, semantic_status, now):
         reason = "future_issue_timestamp"
     elif match.get("rating") not in RATINGS:
         reason = "invalid_rating"
+    raw_fbi = match.get("fbi") if match else None
+    fbi = raw_fbi if isinstance(raw_fbi, (int, float)) and not isinstance(raw_fbi, bool) and math.isfinite(raw_fbi) and raw_fbi >= 0 else None
     return {
         "date": day.isoformat(),
         "rating": match["rating"] if not reason else None,
+        "fbi": fbi if not reason else None,
         "status": "not_issued" if reason == "forecast_date_not_found" else "unavailable" if reason else "ok",
         "missing_reason": reason,
         "issued": match.get("issued") if match else None,
@@ -227,6 +231,7 @@ def derive(config, store, now):
                 if values[key] == "No Rating"
                 else "ok",
                 "missing_reason": reason,
+                "fire_behaviour_index": forecast["fbi"],
             }
             rating_diagnostics[key] = detail
             # Identity generation is deliberately unchanged from 0.4.0.
@@ -276,7 +281,11 @@ def derive(config, store, now):
             values["total_fire_ban"] = True
         # Missing/unsupported declarations never establish an authoritative off.
     values.update({f"{source}_health": state for source, state in health.items()})
-    degraded = any(v != "ok" for v in health.values()) or any(notes.values())
+    # Equal issue/expiry CAP timestamps make those individual CAP intervals unusable,
+    # but do not mean collection failed. Keep the anomaly visible on CAP diagnostics
+    # without making the overall monitor permanently degraded when RSS warnings work.
+    degrading_notes = {key: value for key, value in notes.items() if key != "cap_expiry_anomalies"}
+    degraded = any(v != "ok" for v in health.values()) or any(degrading_notes.values())
     values["collector_health"] = "degraded" if degraded else "ok"
     if config.research_enabled:
         from .research import research_status

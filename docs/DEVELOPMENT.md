@@ -14,8 +14,8 @@ python3 -m venv .venv
 ## Build
 
 ```sh
-docker build --platform linux/arm64 --build-arg BUILD_ARCH=aarch64 --build-arg BUILD_VERSION=0.5.0 -t wa-bushfire-monitor:test-arm64 wa_bushfire_monitor
-docker build --platform linux/amd64 --build-arg BUILD_ARCH=amd64 --build-arg BUILD_VERSION=0.5.0 -t wa-bushfire-monitor:test-amd64 wa_bushfire_monitor
+docker build --platform linux/arm64 --build-arg BUILD_ARCH=aarch64 --build-arg BUILD_VERSION=0.5.1 -t wa-bushfire-monitor:test-arm64 wa_bushfire_monitor
+docker build --platform linux/amd64 --build-arg BUILD_ARCH=amd64 --build-arg BUILD_VERSION=0.5.1 -t wa-bushfire-monitor:test-amd64 wa_bushfire_monitor
 docker run --rm --platform linux/arm64 wa-bushfire-monitor:test-arm64 python -m wa_bushfire_monitor --help
 docker run --rm --platform linux/amd64 wa-bushfire-monitor:test-amd64 python -m wa_bushfire_monitor --help
 ```
