@@ -9,6 +9,7 @@
 - Replace the misleading “Start the add-on” empty-card message with “No sensor found · Check the MQTT device”.
 - Add an automatic full-width Bushfire dashboard with current conditions, five-day forecast slots, all configured incident radii and Recorder-backed incident/distance trends.
 - Add readable installation, district and history-range controls; the dashboard requires no entity IDs and never charts missing readings as zero.
+- Add original WA-shaped flame and monitoring branding with Home Assistant-ready `icon.png` and `logo.png` assets; no government or Emergency WA marks are used.
 - Preserved existing card configuration, MQTT unique IDs and the category-only default.
 
 ## 0.5.0 — 2026-12-12

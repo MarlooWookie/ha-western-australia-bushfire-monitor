@@ -1,6 +1,8 @@
+<p align="center"><img src="assets/western-australia-bushfire-monitor-logo-master.png" alt="Western Australia Bushfire Monitor logo" width="160"></p>
+
 # Western Australia Bushfire Monitor
 
-A local, open-source Home Assistant OS add-on (also called an app) for designated **Emergency WA** feeds, location-aware MQTT sensors and persistent research snapshots. Generic WA branding; usable for homes, venues and community organisations. The initial deployment is a theatre, but no theatre name, address or credentials are built in.
+A local, open-source Home Assistant OS add-on (also called an app) for designated **Emergency WA** feeds, location-aware MQTT sensors and persistent research snapshots. Generic WA branding; usable for homes, venues and community organisations. The initial deployment is a theatre, but no theatre name, address or credentials are built in. Its original WA-shaped flame and monitoring mark is community branding and is not an Emergency WA or government logo.
 
 **Version 0.5.1 — experimental.** ARM64 (`aarch64`, including Raspberry Pi 5) and AMD64 (`amd64`). Live monitoring works independently from the optional historical research engine. Automatic MQTT and research collection on a physical HAOS host remain acceptance steps.
 
