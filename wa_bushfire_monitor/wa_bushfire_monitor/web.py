@@ -1,15 +1,30 @@
 """Small ingress-only setup interface. No public listener mapping or external assets."""
 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from contextlib import closing
 import json
 from pathlib import Path
 import secrets
 import sqlite3
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from .settings import home_location, site_values
+from .config import FEEDS
 
 ASSETS = Path(__file__).with_name("static")
+
+
+def snapshot_history(database, source):
+    with closing(sqlite3.connect(f"{Path(database).resolve().as_uri()}?mode=ro", uri=True)) as db:
+        rows = db.execute(
+            "SELECT id, fetched_at, source_time, payload FROM snapshots "
+            "WHERE source=? ORDER BY fetched_at DESC, id DESC LIMIT 20",
+            (source,),
+        )
+        return [
+            {"id": row_id, "fetched_at": fetched, "source_time": issued, "payload": json.loads(payload)}
+            for row_id, fetched, issued, payload in rows
+        ]
 
 
 def area_catalog(database, config):
@@ -96,6 +111,15 @@ def make_server(
                 self.send_json(200, site_values(settings.current()) | {"csrf": csrf})
             elif path == "/api/areas":
                 self.send_json(200, area_catalog(database, settings.current()))
+            elif path == "/api/history":
+                source = parse_qs(urlsplit(self.path).query).get("source", [""])[0]
+                if source not in FEEDS:
+                    self.send_json(400, {"error": "Choose a supported feed"})
+                    return
+                try:
+                    self.send_json(200, {"source": source, "snapshots": snapshot_history(database, source)})
+                except (sqlite3.Error, ValueError):
+                    self.send_json(503, {"error": "Snapshot history is unavailable"})
             elif path == "/api/cards":
                 self.send_json(
                     200,
@@ -127,10 +151,11 @@ def make_server(
                             "error": "Cannot read Home Assistant's location. Check that Home Assistant is running, or paste coordinates below."
                         },
                     )
-            elif path in {"/", "/app.js", "/style.css"}:
+            elif path in {"/", "/app.js", "/history.js", "/style.css"}:
                 filename, content_type = {
                     "/": ("index.html", "text/html"),
                     "/app.js": ("app.js", "text/javascript"),
+                    "/history.js": ("history.js", "text/javascript"),
                     "/style.css": ("style.css", "text/css"),
                 }[path]
                 self.send_body(200, (ASSETS / filename).read_bytes(), content_type)

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.2 — 2026-12-14
+
+- Browse the latest 20 saved snapshots per Emergency WA feed in Open Web UI and download the displayed batch as JSON.
+- Show the loaded snapshot date range in Perth time and download a CSV report of retrieval times and record counts.
+
 ## 0.5.1 — 2026-12-12
 
 - Added Fire Danger card display choices for category, supplied FBI number, or both.

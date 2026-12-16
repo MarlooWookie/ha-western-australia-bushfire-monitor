@@ -57,6 +57,13 @@ The add-on includes and automatically installs seven **Western Australia dashboa
 
 [Add cards to your dashboard](docs/CARDS.md). No separate card download or HACS installation is required. Installation uses writable Home Assistant configuration access and its resource API. A newly created `www` folder requires a one-time Home Assistant restart; YAML-managed resources require the entry shown in Open Web UI. Live Home Assistant frontend verification remains a pilot step.
 
+## Browse and export feed history
+
+In Home Assistant, open the **Western Australia Bushfire Monitor** add-on and select **Open Web UI**. Expand **Collected feed history**, choose an Emergency WA feed, and select **Load latest snapshots**. You can expand any of the latest 20 saved snapshots to inspect its parsed contents. The date range is shown in Perth time.
+
+- **Download JSON** includes the full parsed contents and metadata of the loaded snapshots.
+- **Download CSV report** includes one row per loaded snapshot with its ID, UTC retrieval time, and record count.
+
 ## Data boundaries
 
 | Indicator | Behaviour |

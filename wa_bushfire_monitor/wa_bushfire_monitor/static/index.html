@@ -6,6 +6,7 @@
   <title>Western Australia Bushfire Monitor · Setup</title>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
+  <script src="history.js" defer></script>
 </head>
 <body>
 <main>
@@ -22,6 +23,22 @@
     <p class="help">The automatic Bushfire dashboard and six smaller cards are included. Once installed, reload Home Assistant, then choose Edit dashboard → Add card and search Western Australia. The dashboard discovers its sensors automatically; smaller cards use readable selectors. Your existing dashboard layouts stay unchanged.</p>
     <pre id="cards-resource" hidden></pre>
   </section>
+  <details class="card">
+    <summary>Collected feed history</summary>
+    <label for="history-source">Feed</label>
+    <select id="history-source">
+      <option value="fire_danger_ratings">Fire danger ratings</option>
+      <option value="warnings">Warnings</option>
+      <option value="incidents">Incidents</option>
+      <option value="total_fire_bans">Total fire bans</option>
+      <option value="capau">CAP warnings</option>
+    </select>
+    <button type="button" id="history-load">Load latest snapshots</button>
+    <button type="button" id="history-export" disabled>Download JSON</button>
+    <button type="button" id="history-csv" disabled>Download CSV report</button>
+    <p id="history-status" role="status"></p>
+    <div id="history-results"></div>
+  </details>
   <form id="settings">
     <fieldset id="form-fields" disabled>
     <section class="card">
