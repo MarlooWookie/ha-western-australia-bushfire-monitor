@@ -115,6 +115,8 @@ def make_server(
                 return
             if path == "/api/settings":
                 self.send_json(200, site_values(settings.current()) | {"csrf": csrf})
+            elif path == "/api/advanced":
+                self.send_json(200, settings.advanced_values() | {"csrf": csrf})
             elif path == "/api/areas":
                 self.send_json(200, area_catalog(database, settings.current()))
             elif path in {"/api/history", "/api/history.csv", "/api/history.json"}:
@@ -182,11 +184,12 @@ def make_server(
                             "error": "Cannot read Home Assistant's location. Check that Home Assistant is running, or paste coordinates below."
                         },
                     )
-            elif path in {"/", "/app.js", "/history.js", "/style.css"}:
+            elif path in {"/", "/app.js", "/history.js", "/advanced.js", "/style.css"}:
                 filename, content_type = {
                     "/": ("index.html", "text/html"),
                     "/app.js": ("app.js", "text/javascript"),
                     "/history.js": ("history.js", "text/javascript"),
+                    "/advanced.js": ("advanced.js", "text/javascript"),
                     "/style.css": ("style.css", "text/css"),
                 }[path]
                 self.send_body(200, (ASSETS / filename).read_bytes(), content_type)
@@ -196,7 +199,8 @@ def make_server(
         def do_POST(self):
             if not self.permitted(api=True):
                 return
-            if urlsplit(self.path).path != "/api/settings":
+            path = urlsplit(self.path).path
+            if path not in {"/api/settings", "/api/advanced"}:
                 self.send_json(404, {"error": "Not found"})
                 return
             if not secrets.compare_digest(self.headers.get("X-CSRF-Token", ""), csrf):
@@ -211,8 +215,15 @@ def make_server(
                     self.send_json(413, {"error": "Settings request is too large or empty"})
                     return
                 data = json.loads(self.rfile.read(length))
+                if path == "/api/advanced":
+                    settings.save_advanced(data)
+                    self.send_json(200, {"saved": True})
+                    return
                 result = settings.save(data)
             except (ValueError, TypeError, KeyError, UnicodeError):
+                if path == "/api/advanced":
+                    self.send_json(400, {"error": "Check the advanced settings. The stale threshold must be at least twice the feed check interval."})
+                    return
                 self.send_json(
                     400,
                     {

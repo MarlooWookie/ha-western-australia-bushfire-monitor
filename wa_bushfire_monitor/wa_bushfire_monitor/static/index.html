@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
   <script src="history.js" defer></script>
+  <script src="advanced.js" defer></script>
 </head>
 <body>
 <main>
@@ -66,7 +67,12 @@
       <p class="help" id="coordinate-help">Paste a coordinate pair copied from a map, separated by a comma. Leave blank to configure later.</p>
       <label for="incident-radii">Incident distances (km)</label>
       <input id="incident-radii" type="text" inputmode="text" aria-describedby="incident-radii-help" required>
-      <p class="help" id="incident-radii-help">Enter one distance, such as 20, or separate several with commas, such as 5, 10, 20. These settings take priority over distances in the Configuration tab.</p>
+      <p class="help" id="incident-radii-help">Enter one distance, such as 20, or separate several with commas, such as 5, 10, 20.</p>
+      <label class="choice" for="bom-district-fbi">
+        <input id="bom-district-fbi" type="checkbox" aria-describedby="bom-district-fbi-help">
+        Enable Bureau of Meteorology Fire Behaviour Index (FBI)
+      </label>
+      <p class="help" id="bom-district-fbi-help">Adds a numeric district forecast when it matches Emergency WA. Enable only for personal or internal organisational use under the <a href="https://www.bom.gov.au/catalogue/anon-ftp.shtml" target="_blank" rel="noopener noreferrer">BOM feed terms</a>.</p>
     </section>
     <div class="columns">
       <section class="card"><h2><span class="step">2</span>Fire weather districts</h2>
@@ -90,7 +96,19 @@
     <footer><button class="primary" type="submit" id="save">Save monitoring settings</button><p id="status" role="status" aria-live="polite">Loading settings…</p></footer>
     </fieldset>
   </form>
-  <p class="small">These choices are saved locally and apply without restarting. Broker credentials and collection intervals stay in the add-on Configuration tab. Missing data is never an all-clear.</p>
+  <p class="small">Monitoring settings apply on the next collection cycle.</p>
+  </details>
+  <details class="card" id="advanced-settings">
+    <summary>Connection and advanced settings</summary>
+    <form id="advanced-form">
+      <fieldset id="advanced-fields" disabled>
+        <div id="connection-fields"></div>
+        <details><summary>Collection, research and dashboard options</summary><div id="collection-fields"></div></details>
+        <p class="help">Save advanced settings, then restart the add-on to apply them.</p>
+        <button type="submit">Save advanced settings</button>
+      </fieldset>
+      <p id="advanced-status" role="status"></p>
+    </form>
   </details>
 </main>
 </body>

@@ -183,6 +183,27 @@ def test_history_attachment(server, store, extension):
     assert request(server, "GET", path + "&id=99", headers=headers)[0] == 404
 
 
+def test_http_advanced_settings_password_is_write_only(server, settings):
+    path = "/api/advanced"
+    headers = {"X-Remote-User-Id": "test-user"}
+    assert request(server, "GET", path)[0] == 403
+    status, body, _ = request(server, "GET", path, headers=headers)
+    assert status == 200 and b"DO-NOT-EXPOSE" not in body
+    assert "mqtt_password" not in json.loads(body)
+    data = {"mqtt_mode": "manual", "mqtt_host": "test-broker", "mqtt_password": "NEW-TEST-PASSWORD"}
+    assert request(server, "POST", path, data, headers)[0] == 403
+    headers |= {"X-CSRF-Token": json.loads(body)["csrf"], "Content-Type": "application/json"}
+    status, body, _ = request(server, "POST", path, data, headers)
+    assert status == 200 and b"NEW-TEST-PASSWORD" not in body
+    assert settings.current().mqtt_host != "test-broker"
+    settings.save(site_values(settings.current()) | {"radii_km": [20]})
+    restarted = Settings(settings.options_path, settings.site_path)
+    assert restarted.current().mqtt_host == "test-broker"
+    assert restarted.current().mqtt_password == "NEW-TEST-PASSWORD"
+    assert restarted.current().radii_km == (20,)
+    assert "mqtt_password" not in restarted.advanced_values()
+
+
 def test_http_read_save_and_csrf(server, settings):
     headers = {"X-Remote-User-Id": "test-user"}
     status, raw, response_headers = request(server, "GET", "/api/settings", headers=headers)

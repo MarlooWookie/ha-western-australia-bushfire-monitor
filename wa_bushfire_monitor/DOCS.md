@@ -22,13 +22,13 @@ After publication, adding the Git repository URL in the store’s Repositories m
 
 ## Searchable location and area setup
 
-The **Configuration** tab's district and council fields are manual-entry lists, not searchable catalogues. On first setup you may leave them empty, start the add-on, return to **Info**, and select **Open Web UI**. Search and tick your choices there, then select **Save monitoring settings**. The Configuration tab does not mirror selections saved through Open Web UI; continue using Open Web UI for later area changes.
+Start the add-on and select **Open Web UI** from **Info**. Under **Monitoring settings**, search and tick your districts and councils, then save.
 
 Use **Open Web UI** for these settings. Search narrows each list immediately; checkboxes support multiple selections and selected chips remain visible when you change the search. Remove an area with its × button. The bundled catalogue includes 49 fire weather districts and 139 councils (including the two Indian Ocean territories), plus names observed in collected feeds or already saved. [Catalogue sources](../docs/AREA_CATALOG.md) describe the checked date and corrections.
 
 **Use Home Assistant location** fills the coordinate field for review. Alternatively, paste `latitude, longitude` as a single pair from a map. A Home Assistant system installed at the theatre should use the theatre location; a system installed elsewhere may have a different home configured. There is no automatic address geocoding or geographic district assignment.
 
-The setup page stores only coordinates and selected area names in `/data/site.json`. It leaves MQTT credentials untouched and changes take effect on the collector's next loop. Once saved, this file takes precedence over those same fields in the add-on Configuration tab. Use the setup page for subsequent site edits; clear all chips to remove selections. To return to Configuration-tab-only control, stop the add-on and remove its `/data/site.json` using host access, then start it again.
+The Web UI saves preferences in the private `/data/site.json` file. Monitoring changes take effect on the next collector loop. Use **Connection and advanced settings** for MQTT, device identity, collection, research and dashboard cards. Restart after saving advanced changes. The UI never displays an existing broker password. Leave the password blank to keep it in manual mode, or select **Remove saved broker password** to clear it. Switching to Automatic resets the manual broker details.
 
 Upgrading from 0.1.0 preserves your existing coordinates, single district and single council; they appear preselected. Keep the existing add-on folder, slug and instance ID to retain the database and MQTT identity. The product display name is now **Western Australia Bushfire Monitor**; internal identifiers stay unchanged for compatibility.
 
@@ -44,17 +44,13 @@ This uses the [official service discovery API](https://contributors.home-assista
 
 ## Options
 
+Use **Open Web UI → Monitoring settings** to set coordinates, choose districts and councils, set incident distances, and enable numeric BOM FBI. The default distances are 5, 10 and 20 km. The BOM option is off by default and intended for personal or internal organisational use under the [BOM FTP terms](https://www.bom.gov.au/catalogue/anon-ftp.shtml).
+
 | Option | Meaning and default |
 |---|---|
-| `latitude`, `longitude` | Optional manual WGS84 coordinates. Prefer the setup-page importer. Without both coordinates, location-based entities stay unavailable. |
 | `location_name` | MQTT device display name; default `Western Australia Bushfire Monitor`. |
 | `instance_id` | Stable lowercase identifier, default `wa_bushfire`. Unique on your MQTT broker. Keep it unchanged after installation. |
-| `radii_km` | In **Open Web UI → Monitoring settings**, enter one distance or a comma-separated list. This saved value takes priority over Configuration. In Configuration YAML use a list, such as `[20]`. The default is `[5, 10, 20]`. |
-| `bom_district_fbi` | Optional numeric district forecasts from the Bureau of Meteorology. Enable for personal or internal organisational use under the [BOM FTP terms](https://www.bom.gov.au/catalogue/anon-ftp.shtml). Save and restart. |
 | `incident_types` | Default `Bushfire`, `Fire`, `Report of Smoke`. May also include `Burn Off`, `Structure Fire`, `Vehicle Fire`. |
-| `fire_districts` | List of districts. Prefer searchable selection in Open Web UI. |
-| `local_governments` | List of full council names. Prefer searchable selection in Open Web UI. Punctuation differences such as hyphens/slashes are normalized for matching. |
-| `fire_district`, `local_government` | Legacy single-area options retained for upgrades. New installations use plural lists. |
 | `poll_seconds` | All five feeds, default 600 seconds; minimum 300. Requests are sequential, never parallel retries. |
 | `stale_seconds` | Default 1800; must be at least twice the polling interval. Applies independently to last successful retrieval and feed publication time. |
 | `retention_days` | Default 365; 1–3650. Old attempts and snapshots are pruned hourly. Current snapshots remain for diagnosis even when stale. |

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.7 — 2026-12-16
+
+- Use Open Web UI for connection, collection, research and dashboard settings. Save advanced changes and restart the add-on to apply them.
+
+- Move location, fire districts, councils, incident distances and BOM FBI opt-in into Open Web UI. Remove their duplicate Configuration fields and explain invalid distances with examples.
+
 ## 0.5.6 — 2026-12-16
 
 - Explain the optional BOM Fire Behaviour Index feed in Home Assistant Configuration.

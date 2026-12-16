@@ -35,7 +35,7 @@ You need **Home Assistant OS** on an ARM64 or AMD64 device. Raspberry Pi 5 is su
 5. If you do not already have it, install **Mosquitto broker** from the official store. Start Mosquitto and enable **Start on boot**. Existing Mosquitto installations can be reused.
 6. Start **Western Australia Bushfire Monitor**. Leave its MQTT settings at their defaults for automatic connection; no separate username or password is needed.
 7. From the add-on's **Info** tab, select **Open Web UI**. Choose **Use Home Assistant location**, or paste a coordinate pair for the property you want to monitor.
-8. Search and tick your **fire weather districts** and **local governments**, then select **Save monitoring settings**. The searchable lists are in Open Web UI; the Configuration tab has separate manual-entry fields.
+8. Search and tick your **fire weather districts** and **local governments**, then select **Save monitoring settings**. For MQTT, collection or research options, use **Connection and advanced settings** in Open Web UI. Restart the add-on after saving advanced settings.
 9. Under **Settings → Devices & services**, configure the discovered **MQTT** integration if it is not already set up. Keep MQTT discovery enabled. The monitor's device and sensors then appear under MQTT.
 10. Enable **Start on boot** for the monitor and include it in your Home Assistant backups.
 

@@ -20,9 +20,6 @@ configuration:
   dashboard_cards:
     name: Install bundled dashboard cards
     description: Automatically install and update the six dashboard cards in Home Assistant. Uses the Home Assistant configuration-folder mount and resource API. Reload your browser after installation. Turning this off leaves existing cards in place. Save and restart after changing this option.
-  bom_district_fbi:
-    name: Bureau of Meteorology Fire Behaviour Index (FBI)
-    description: Adds the numeric fire danger forecast for your selected districts when it matches Emergency WA. Turn this on only for personal or internal organisational use under BOM's public feed terms. Save and restart after changing this option.
   location_name:
     name: Location name
     description: Display name for this monitoring location in Home Assistant.
@@ -30,24 +27,6 @@ configuration:
     name: Stable device identifier
     description: Unique lowercase identifier on your MQTT broker. Keep it unchanged
       after installation.
-  latitude:
-    name: Latitude
-    description: Optional manual latitude. Use Open Web UI to copy the Home Assistant
-      location instead.
-  longitude:
-    name: Longitude
-    description: Optional manual longitude. Use Open Web UI to copy the Home Assistant
-      location instead.
-  radii_km:
-    name: Incident distance thresholds (km)
-    description: Use Open Web UI and open Monitoring settings to enter distances such as 5, 10, 20. In this Configuration tab the value must be a YAML list such as [20], even for a single distance.
-  fire_district:
-    name: Legacy single district
-    description: Exact official district name. Blank leaves rating entities unavailable.
-  local_government:
-    name: Legacy single local government
-    description: Full official name, for example Shire of Mundaring. Blank leaves
-      fire-ban matching unavailable.
   incident_types:
     name: Included incident types
     description: Categories included in distances and counts. Warnings are evaluated
@@ -93,15 +72,3 @@ configuration:
   discovery_prefix:
     name: Home Assistant discovery prefix
     description: Must match the Home Assistant MQTT integration. Usually homeassistant.
-  fire_districts:
-    name: Fire weather districts (manual entry)
-    description: For searchable choices, leave this field empty on first setup. Start
-      the add-on, return to its Info tab and select Open Web UI. There you can search
-      and tick districts, then save. This field does not display available districts
-      or selections saved in Open Web UI. Use Open Web UI for later area changes too.
-  local_governments:
-    name: Local governments (manual entry)
-    description: For searchable choices, leave this field empty on first setup. Start
-      the add-on, return to its Info tab and select Open Web UI. There you can search
-      and tick councils, then save. This field does not display available councils
-      or selections saved in Open Web UI. Use Open Web UI for later area changes too.
