@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.4 — 2026-12-16
+
+- Tap a reading on the Bushfire dashboard to open its Home Assistant entity details and recorded history.
+
+- Use one export button per format. Open the native share sheet where file sharing is supported and offer a direct download otherwise.
+- Put feed history first in Open Web UI, with snapshot selection, searchable records, and optional raw JSON. Group connection details and monitoring settings under expandable sections.
+
 ## 0.5.3 — 2026-12-16
 
 - Serve history exports as named CSV and JSON attachments through Home Assistant Ingress.

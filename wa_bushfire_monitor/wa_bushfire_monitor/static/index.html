@@ -10,8 +10,9 @@
 </head>
 <body>
 <main>
-  <header><span class="eyebrow">WESTERN AUSTRALIA BUSHFIRE MONITOR</span><h1>Choose where to monitor</h1>
-    <p>Set your location, then choose the fire districts and councils you want to follow.</p></header>
+  <header><h1>Western Australia Bushfire Monitor</h1></header>
+  <details class="card">
+    <summary>Connection and dashboard cards</summary>
   <section class="card" aria-labelledby="connection-heading">
     <h2 id="connection-heading">Home Assistant connection</h2>
     <p id="connection-status" role="status" aria-live="polite">Checking MQTT connection…</p>
@@ -23,7 +24,8 @@
     <p class="help">The automatic Bushfire dashboard and six smaller cards are included. Once installed, reload Home Assistant, then choose Edit dashboard → Add card and search Western Australia. The dashboard discovers its sensors automatically; smaller cards use readable selectors. Your existing dashboard layouts stay unchanged.</p>
     <pre id="cards-resource" hidden></pre>
   </section>
-  <details class="card">
+  </details>
+  <details class="card" open>
     <summary>Collected feed history</summary>
     <label for="history-source">Feed</label>
     <select id="history-source">
@@ -36,9 +38,22 @@
     <button type="button" id="history-load">Load latest snapshots</button>
     <button type="button" id="history-export" disabled>Download JSON</button>
     <button type="button" id="history-csv" disabled>Download CSV report</button>
+    <p id="history-share-status" role="status"></p>
     <p id="history-status" role="status"></p>
-    <div id="history-results"></div>
+    <div id="history-explorer" hidden>
+      <label for="history-snapshot">Snapshot (Perth time)</label>
+      <select id="history-snapshot"></select>
+      <label for="history-search">Search records</label>
+      <input id="history-search" type="search" placeholder="District, council or rating">
+      <p id="history-match-count" role="status"></p>
+      <div id="history-results"></div>
+      <button type="button" id="history-more" hidden>Show more records</button>
+      <details><summary>Raw snapshot</summary><pre id="history-raw"></pre></details>
+      <p class="help">Exports include all loaded snapshots.</p>
+    </div>
   </details>
+  <details class="card">
+  <summary>Monitoring settings</summary>
   <form id="settings">
     <fieldset id="form-fields" disabled>
     <section class="card">
@@ -73,6 +88,7 @@
     </fieldset>
   </form>
   <p class="small">These choices are saved locally and apply without restarting. Broker credentials and collection intervals stay in the add-on Configuration tab. Missing data is never an all-clear.</p>
+  </details>
 </main>
 </body>
 </html>

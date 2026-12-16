@@ -282,6 +282,11 @@
     }
   }
   const dashboardStyle=`
+    button.panel,button.metric{font:inherit;color:inherit;text-align:left;cursor:pointer}
+    button.panel{border-inline:0;border-bottom:0}
+    button.metric{background:transparent}
+    button.panel:disabled{cursor:default}
+    button.panel:focus-visible,button.metric:focus-visible{outline:2px solid var(--primary-color,#1685a5);outline-offset:2px}
     :host{display:block}ha-card{overflow:hidden;border-radius:var(--ha-card-border-radius,16px)}
     .dashboard{padding:18px;color:var(--primary-text-color,#212121)}.dashboard-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
     .dashboard-title{font-size:20px;font-weight:700}.location{font-size:13px;color:var(--secondary-text-color,#666)}
@@ -307,9 +312,19 @@
     getCardSize(){return 8;}getGridOptions(){return {columns:12,min_columns:6,rows:'auto'};}
     static getStubConfig(){return {history_hours:24};}
     static getConfigElement(){return document.createElement('western-australia-bushfire-dashboard-editor');}
+    bindDetails(button, item) {
+      button.disabled = !item;
+      if (!item) return;
+      button.title = 'Open entity details and history';
+      button.addEventListener('click', () => {
+        this.dispatchEvent(new CustomEvent('hass-more-info', {
+          detail: {entityId: item.id}, bubbles: true, composed: true
+        }));
+      });
+    }
     tile(kind,item,title,icon){
-      const display=describe(kind,item?.state),context=item?contextLabel(kind,item.state,item.id):'No sensor found';
-      return `<div class="panel ${kind==='fire-danger'?'danger ':''}${display.tone}"><span class="panel-title"><ha-icon icon="mdi:${icon}"></ha-icon>${title}</span><span class="panel-value"></span><span class="panel-context"></span>${kind==='fire-danger'?'<span class="forecast-strip"></span>':''}</div>`;
+      const display=describe(kind,item?.state);
+      return `<button type="button" class="panel ${kind==='fire-danger'?'danger ':''}${display.tone}"><span class="panel-title"><ha-icon icon="mdi:${icon}"></ha-icon>${title}</span><span class="panel-value"></span><span class="panel-context"></span>${kind==='fire-danger'?'<span class="forecast-strip"></span>':''}</button>`;
     }
     render(){
       if(!this._config || !this._hass)return;const sources=dashboardSources(this._hass,this._config),hours=Number(this._config.history_hours||24);
@@ -320,10 +335,21 @@
       const panels=this.shadowRoot.querySelector('.status').children || [];
       [[sources.danger,'fire-danger'],[sources.warning,'bushfire-warning'],[sources.ban,'fire-ban'],[sources.nearest,'nearest-incident']].forEach(([item,kind],i)=>{
         const display=describe(kind,item?.state),panel=panels[i];if(!panel)return;
+        this.bindDetails(panel, item);
         panel.querySelector('.panel-value').textContent=display.label;panel.querySelector('.panel-context').textContent=item?contextLabel(kind,item.state,item.id):'No sensor found';
         if(kind==='fire-danger'){const strip=panel.querySelector('.forecast-strip');for(const row of forecastRows(item?.state,5,undefined,this._config.value_display||'category')){const day=document.createElement('span');day.className='forecast-day '+row.tone;const small=document.createElement('small');small.textContent=row.caption;const strong=document.createElement('strong');strong.textContent=row.label;day.append(small);day.append(strong);strip.append(day);}}
       });
-      const incidentRow=this.shadowRoot.querySelector('.incident-row');for(const item of sources.incidents){const display=describe('nearby-incidents',item.state),metric=document.createElement('div');metric.className='metric';metric.innerHTML='<ha-icon icon="mdi:map-marker-radius"></ha-icon><span><strong></strong><small></small></span>';metric.querySelector('strong').textContent=display.label;metric.querySelector('small').textContent=item.meta.label;incidentRow.append(metric);}
+      const incidentRow=this.shadowRoot.querySelector('.incident-row');
+      for(const item of sources.incidents){
+        const display=describe('nearby-incidents',item.state),metric=document.createElement('button');
+        metric.type='button';
+        metric.className='metric';
+        metric.innerHTML='<ha-icon icon="mdi:map-marker-radius"></ha-icon><span><strong></strong><small></small></span>';
+        metric.querySelector('strong').textContent=display.label;
+        metric.querySelector('small').textContent=item.meta.label;
+        this.bindDetails(metric, item);
+        incidentRow.append(metric);
+      }
       if(!sources.incidents.length){const empty=document.createElement('span');empty.className='empty';empty.textContent='No incident-radius sensors found';incidentRow.append(empty);}
       this.renderTrends(sources);
       const health=describe('feed-health',sources.health?.state);this.shadowRoot.querySelector('.monitor span').textContent=`Monitoring: ${health.label}`;
