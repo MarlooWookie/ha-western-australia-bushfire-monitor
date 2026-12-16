@@ -303,6 +303,10 @@ def parse(source, body):
     if len(body) > MAX_BYTES:
         raise ValueError("Feed exceeds size limit")
     root = ET.fromstring(body, forbid_dtd=True)
+    if source == "bom_district_fbi":
+        from .bom_fbi import parse_district_forecast
+
+        return parse_district_forecast(root)
     if source == "capau":
         return _cap(root)
     if root.tag != "rss" or root.attrib.get("version") != "2.0":

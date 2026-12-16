@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 import math
 import re
 
+BOM_FBI_SOURCE = "bom_district_fbi"
 FEEDS = {
     "warnings": "https://api.emergency.wa.gov.au/v1/rss/warnings",
     "incidents": "https://api.emergency.wa.gov.au/v1/rss/incidents",
@@ -38,6 +39,7 @@ class Config:
     export_daily: bool = False
     mqtt_mode: str = "auto"
     dashboard_cards: bool = True
+    bom_district_fbi: bool = False
     research_enabled: bool = False
     bom_stations: tuple[str, ...] = ()
     bom_poll_seconds: int = 1800
@@ -104,7 +106,7 @@ class Config:
         if not cfg.incident_types or not set(cfg.incident_types) <= allowed:
             raise ValueError("Invalid incident_types")
         for name in (
-            "mqtt_tls", "retain_raw", "export_daily", "dashboard_cards",
+            "mqtt_tls", "retain_raw", "export_daily", "dashboard_cards", "bom_district_fbi",
             "research_enabled", "backup_daily",
         ):
             if type(getattr(cfg, name)) is not bool:

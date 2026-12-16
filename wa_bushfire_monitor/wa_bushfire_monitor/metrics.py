@@ -172,6 +172,13 @@ def derive(config, store, now):
         notes["cap_expiry_anomalies"] = sum(i["expiry_anomaly"] for r in records["capau"] for i in r["infos"])
     rating_snap = store.snapshot("fire_danger_ratings")
     rating_payload = rating_snap["payload"] if rating_snap else {}
+    bom_snapshot = store.snapshot("bom_district_fbi") if config.bom_district_fbi else None
+    bom_payload = bom_snapshot["payload"] if bom_snapshot else {}
+    bom_records = (
+        bom_payload.get("records", [])
+        if bom_payload.get("source_time", now + 1) <= now < bom_payload.get("expires", 0)
+        else []
+    )
     rating_records = rating_payload.get("records", [])
     parser_diagnostics = store.metadata("diagnostics_fire_danger_ratings") or rating_payload.get("diagnostics", {})
     rating_diagnostics = {}
@@ -202,6 +209,19 @@ def derive(config, store, now):
             )
             for n in range(5)
         ]
+        for forecast in upcoming:
+            if forecast["fbi"] is not None or forecast["missing_reason"]:
+                continue
+            matches = [
+                record for record in bom_records
+                if district_name(record["district"]) == district_name(district)
+                and record["date"] == forecast["date"]
+                and record["rating"].casefold() == forecast["rating"].casefold()
+            ]
+            if len(matches) == 1:
+                forecast["fbi"] = matches[0]["fbi"]
+                forecast["fbi_source"] = "Bureau of Meteorology IDW15100"
+                forecast["fbi_issue_timestamp"] = bom_payload["source_time"]
         for suffix, day in (("today", today), ("tomorrow", today + timedelta(days=1))):
             key = area_key("district", district) + "_" + suffix
             values[key] = None
@@ -232,6 +252,8 @@ def derive(config, store, now):
                 else "ok",
                 "missing_reason": reason,
                 "fire_behaviour_index": forecast["fbi"],
+                "fbi_source": forecast.get("fbi_source"),
+                "fbi_issue_timestamp": forecast.get("fbi_issue_timestamp"),
             }
             rating_diagnostics[key] = detail
             # Identity generation is deliberately unchanged from 0.4.0.

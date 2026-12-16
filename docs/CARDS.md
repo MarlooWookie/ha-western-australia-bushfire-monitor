@@ -40,7 +40,7 @@ Tap a reading for sensor details. The small external-link icon opens Emergency W
 
 In the card editor choose **Layout → Wide forecast**. Choose **Today and tomorrow** or **Five days — when published**. In Sections dashboards this requests the full 12-column width; Compact requests six columns. Dates wrap into additional rows on phones. Other dashboard layouts control the available width.
 
-Use **Show** to choose **Category only**, **FBI number**, or **Category and FBI**. Category only remains the default for existing cards. An FBI number is displayed only when the selected sensor carries a validated numeric `fire_behaviour_index`; the card does not convert rating bands into a number. With the current Emergency WA category-only feed, FBI modes display **FBI unavailable**.
+Use **Show** to choose **Category only**, **FBI number**, or **Category and FBI**. An FBI number is displayed when the selected sensor carries a validated numeric `fire_behaviour_index`. When the feed supplies only a category, **Category and FBI** shows the category by itself and **FBI number** shows **FBI unavailable**.
 
 Five days means today plus the next four days, using Australia/Perth dates. Both today's and tomorrow's district sensors carry the same upcoming forecast attributes. The validated RSS response contained two days, not five. The card never generates ratings for absent dates and makes no additional feed requests.
 

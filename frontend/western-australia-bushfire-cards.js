@@ -18,7 +18,7 @@
     if (display.tone==='unknown' || display.label==='Not issued') return display;
     const number=fbiNumber(fbi),fbiLabel=number===null?'FBI unavailable':`FBI ${number.toLocaleString(undefined,{maximumFractionDigits:1})}`;
     if (mode==='fbi') return result(fbiLabel,display.tone);
-    if (mode==='both') return result(`${display.label} · ${fbiLabel}`,display.tone);
+    if (mode==='both' && number!==null) return result(`${display.label} · ${fbiLabel}`,display.tone);
     return display;
   }
   function describe(kind, entity) {

@@ -9,7 +9,7 @@ from pathlib import Path
 import sqlite3
 from zoneinfo import ZoneInfo
 
-from .config import FEEDS
+from .config import BOM_FBI_SOURCE, FEEDS
 
 
 class Store:
@@ -131,7 +131,7 @@ class Store:
             PRAGMA user_version=2;
         """)
         with self.db:
-            for source in FEEDS:
+            for source in (*FEEDS, BOM_FBI_SOURCE):
                 self.db.execute("INSERT OR IGNORE INTO sources(source) VALUES(?)", (source,))
 
     def close(self):

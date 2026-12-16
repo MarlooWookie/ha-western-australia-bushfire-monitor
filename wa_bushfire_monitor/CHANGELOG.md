@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.5 — 2026-12-16
+
+- Add optional numeric district FBI from Bureau of Meteorology product IDW15100. Enable `bom_district_fbi` in Configuration for personal or internal organisational use under the [BOM FTP terms](https://www.bom.gov.au/catalogue/anon-ftp.shtml).
+
+- Keep the category visible on its own in Category and FBI mode when the numeric FBI is missing.
+
 ## 0.5.4 — 2026-12-16
 
 - Tap a reading on the Bushfire dashboard to open its Home Assistant entity details and recorded history.

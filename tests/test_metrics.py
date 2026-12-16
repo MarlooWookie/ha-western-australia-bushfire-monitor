@@ -1,4 +1,5 @@
 from dataclasses import replace
+from datetime import datetime, timedelta, timezone
 
 from wa_bushfire_monitor.metrics import derive, _cap_inside, source_health
 from wa_bushfire_monitor.parsers import parse, timestamp
@@ -25,6 +26,30 @@ def test_missing_is_not_zero(config, store):
     assert result["incidents_within_5km"] is None
     assert result["total_fire_ban"] is None
     assert result["incidents_health"] == "missing"
+
+
+def test_bom_fbi_requires_opt_in_matching_category_and_unexpired_forecast(config, store):
+    populate(store)
+    issued = datetime.fromtimestamp(NOW, timezone.utc)
+    day = derive(config, store, NOW)["rating_diagnostics"]["fire_danger_today"]["forecast_target_date"]
+    expiry = issued + timedelta(seconds=60)
+    body = f"""<product><amoc><identifier>IDW15100</identifier>
+      <issue-time-utc>{issued.isoformat()}</issue-time-utc><expiry-time>{expiry.isoformat()}</expiry-time>
+      </amoc><forecast><area type="fire-district" description="Test District">
+      <forecast-period start-time-local="{day}T00:00:00+08:00">
+        <element type="fire_behaviour_index">34</element><text type="fire_danger">High</text>
+      </forecast-period></area></forecast></product>""".encode()
+    ingest(store, "bom_district_fbi", None, body=body)
+
+    def fbi(settings, now):
+        return derive(settings, store, now)["rating_diagnostics"]["fire_danger_today"]["fire_behaviour_index"]
+
+    enabled = replace(config, bom_district_fbi=True)
+    assert fbi(config, NOW) is None
+    assert fbi(enabled, NOW) == 34
+    assert fbi(enabled, NOW + 60) is None
+    ingest(store, "bom_district_fbi", None, now=NOW + 600, body=body.replace(b">High<", b">Extreme<"))
+    assert fbi(enabled, NOW) is None
 
 
 def test_valid_empty_incidents_is_zero(config, store):

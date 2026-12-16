@@ -169,6 +169,8 @@ test('fire danger can show a supplied FBI without deriving one from the category
  assert.equal(card.shadowRoot.querySelector('.value').textContent,'High · FBI 37');
  card.setConfig({entity:'sensor.rating',value_display:'fbi'});card.hass={states:{'sensor.rating':{...supplied,attributes:{...supplied.attributes,fire_behaviour_index:null}}}};
  assert.equal(card.shadowRoot.querySelector('.value').textContent,'FBI unavailable');
+ card.setConfig({entity:'sensor.rating',value_display:'both'});
+ assert.equal(card.shadowRoot.querySelector('.value').textContent,'High');
  assert.throws(()=>card.setConfig({value_display:'invented'}));
 });
 test('wide forecasts show per-day FBI numbers only when supplied',()=>{
@@ -178,7 +180,7 @@ test('wide forecasts show per-day FBI numbers only when supplied',()=>{
   {date:'2026-12-08',rating:'Extreme',fbi:null,status:'ok'}
  ]}};
  assert.deepEqual(Array.from(rows(entity,2,'2026-12-07','fbi'),x=>x.label),['FBI 37','FBI unavailable']);
- assert.deepEqual(Array.from(rows(entity,2,'2026-12-07','both'),x=>x.label),['High · FBI 37','Extreme · FBI unavailable']);
+ assert.deepEqual(Array.from(rows(entity,2,'2026-12-07','both'),x=>x.label),['High · FBI 37','Extreme']);
 });
 test('dashboard discovers one installation and selects readable district metadata',()=>{
  const meta=(kind,label,extra={})=>({state:'0',attributes:{bushfire_card:{kind,label,instance:'theatre',location:'Marloo Theatre',...extra}}});

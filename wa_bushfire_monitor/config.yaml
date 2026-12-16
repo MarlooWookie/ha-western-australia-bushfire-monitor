@@ -1,5 +1,5 @@
 name: Western Australia Bushfire Monitor
-version: "0.5.4"
+version: "0.5.5"
 slug: wa_bushfire_monitor
 description: Local Emergency WA monitoring, MQTT sensors and historical snapshots
 arch:
@@ -38,6 +38,7 @@ options:
   export_daily: false
   mqtt_mode: auto
   dashboard_cards: true
+  bom_district_fbi: false
   research_enabled: false
   bom_stations: []
   bom_poll_seconds: 1800
@@ -72,6 +73,7 @@ schema:
   export_daily: bool
   mqtt_mode: list(auto|manual)
   dashboard_cards: bool
+  bom_district_fbi: bool
   research_enabled: bool
   bom_stations:
     - match(^[0-9]{5}$)

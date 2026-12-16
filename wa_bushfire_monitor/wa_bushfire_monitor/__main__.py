@@ -14,7 +14,7 @@ from threading import Event, Thread
 import time
 
 from .collector import Collector
-from .config import FEEDS
+from .config import BOM_FBI_SOURCE, FEEDS
 from .metrics import PERTH, derive
 from .broker import ManagedPublisher
 from .card_install import CardInstaller
@@ -73,7 +73,8 @@ def run(args):
                     publisher.resync.set()
                 changed = False
                 publisher.refresh()
-                for source in FEEDS:
+                sources = (*FEEDS, BOM_FBI_SOURCE) if config.bom_district_fbi else FEEDS
+                for source in sources:
                     if stop.is_set():
                         break
                     changed = collector.poll(source) or changed

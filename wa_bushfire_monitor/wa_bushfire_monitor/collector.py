@@ -8,10 +8,11 @@ import urllib.error
 import urllib.request
 
 from . import __version__
-from .config import FEEDS, MAX_BYTES
+from .config import BOM_FBI_SOURCE, FEEDS, MAX_BYTES
 from .parsers import parse, RatingParseError
 
 LOG = logging.getLogger(__name__)
+BOM_FBI_URL = "ftp://ftp.bom.gov.au/anon/gen/fwo/IDW15100.xml"
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -50,13 +51,13 @@ def fetch(url):
         while True:
             if time.monotonic() > deadline:
                 raise TimeoutError("Response deadline exceeded")
-            chunk = response.read1(min(65536, MAX_BYTES + 1 - len(data)))
+            chunk = getattr(response, "read1", response.read)(min(65536, MAX_BYTES + 1 - len(data)))
             if not chunk:
                 break
             data.extend(chunk)
             if len(data) > MAX_BYTES:
                 raise ValueError("Response too large")
-        return Response(response.status, headers, bytes(data))
+        return Response(getattr(response, "status", None) or 200, headers, bytes(data))
 
 
 def retry_delay(value, now):
@@ -87,7 +88,7 @@ class Collector:
         response, payload, body, error = None, None, None, None
         parse_diagnostics = {}
         try:
-            response = self.transport(FEEDS[source])
+            response = self.transport(BOM_FBI_URL if source == BOM_FBI_SOURCE else FEEDS[source])
             if response.status != 200:
                 error = f"http_{response.status}"
             else:
@@ -104,6 +105,8 @@ class Collector:
             LOG.warning("%s: %s (%s)", source, error, type(exc).__name__)
         now = self.clock()
         delay = self.config.poll_seconds
+        if source == BOM_FBI_SOURCE:
+            delay = max(delay, 3600)
         if error:
             failures = self.store.state(source)["failures"]
             delay = max(delay, min(86400, 300 * 2 ** min(8, failures + 1)))
@@ -120,7 +123,7 @@ class Collector:
             error=error,
             retain_raw=self.config.retain_raw,
         )
-        if snapshot_id is not None and self.research is not None:
+        if snapshot_id is not None and self.research is not None and source != BOM_FBI_SOURCE:
             try:
                 self.research.ingest_emergency(source, payload, now)
                 self.store.finish_research("emergency:" + source, now, self.config.poll_seconds)
