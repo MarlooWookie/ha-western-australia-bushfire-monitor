@@ -48,28 +48,16 @@
     status.textContent = '';
   });
 
-  function saveReport(content, type, extension) {
-    const url = URL.createObjectURL(new Blob([content], {type}));
+  function downloadReport(extension) {
+    if (!loaded?.snapshots.length) return;
+    const query = new URLSearchParams({source: loaded.source});
+    for (const snapshot of loaded.snapshots) query.append('id', snapshot.id);
     const link = document.createElement('a');
-    link.href = url;
+    link.href = `api/history.${extension}?${query}`;
     link.download = `bushfire-${loaded.source}-snapshots.${extension}`;
     link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  download.addEventListener('click', () => {
-    if (loaded) saveReport(JSON.stringify(loaded, null, 2), 'application/json', 'json');
-  });
-
-  csv.addEventListener('click', () => {
-    if (!loaded?.snapshots.length) return;
-    const rows = ['snapshot_id,retrieved_at_utc,record_count'];
-    for (const snapshot of loaded.snapshots) {
-      const timestamp = new Date(snapshot.fetched_at * 1000).toISOString();
-      const records = snapshot.payload.records;
-      const count = Array.isArray(records) ? records.length : '';
-      rows.push([Number(snapshot.id), timestamp, count].join(','));
-    }
-    saveReport(rows.join('\r\n') + '\r\n', 'text/csv;charset=utf-8', 'csv');
-  });
+  download.addEventListener('click', () => downloadReport('json'));
+  csv.addEventListener('click', () => downloadReport('csv'));
 })();

@@ -152,6 +152,28 @@ def request(server, method, path, data=None, headers=None):
     return result
 
 
+@pytest.mark.parametrize("extension", ["csv", "json"])
+def test_history_attachment(server, store, extension):
+    with store.db:
+        store.db.executemany(
+            "INSERT INTO snapshots(id,source,fetched_at,sha256,payload) VALUES(?,?,?,?,?)",
+            [(i, "warnings", i, "hash", '{"records": []}') for i in (1, 2)],
+        )
+    path = f"/api/history.{extension}?source=warnings&id=1"
+    assert request(server, "GET", path)[0] == 403
+    headers = {"X-Remote-User-Id": "test-user"}
+    status, body, response_headers = request(server, "GET", path, headers=headers)
+    assert status == 200
+    assert response_headers["Content-Disposition"] == f'attachment; filename="bushfire-warnings-snapshots.{extension}"'
+    if extension == "json":
+        assert [entry["id"] for entry in json.loads(body)["snapshots"]] == [1]
+    else:
+        assert body.decode().splitlines() == [
+            "snapshot_id,retrieved_at_utc,record_count", "1,1970-01-01T00:00:01+00:00,0"
+        ]
+    assert request(server, "GET", path + "&id=99", headers=headers)[0] == 404
+
+
 def test_http_read_save_and_csrf(server, settings):
     headers = {"X-Remote-User-Id": "test-user"}
     status, raw, response_headers = request(server, "GET", "/api/settings", headers=headers)

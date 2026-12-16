@@ -1,3 +1,3 @@
 """Western Australia Bushfire Monitor: supplementary, local monitoring of designated feeds."""
 
-__version__ = "0.5.2"
+__version__ = "0.5.3"

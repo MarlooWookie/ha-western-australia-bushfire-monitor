@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.3 — 2026-12-16
+
+- Serve history exports as named CSV and JSON attachments through Home Assistant Ingress.
+
 ## 0.5.2 — 2026-12-14
 
 - Browse the latest 20 saved snapshots per Emergency WA feed in Open Web UI and download the displayed batch as JSON.
