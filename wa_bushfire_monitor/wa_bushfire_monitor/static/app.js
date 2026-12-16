@@ -51,6 +51,7 @@ function coordinates() {
 }
 
 byId("coordinates").addEventListener("input", changed);
+byId("incident-radii").addEventListener("input", changed);
 byId("use-home").addEventListener("click", async () => {
   byId("use-home").disabled = true;
   try {
@@ -67,7 +68,12 @@ for (const [kind, prefix] of [["fire_districts", "district"], ["local_government
 byId("settings").addEventListener("submit", async event => {
   event.preventDefault();
   try {
-    const payload = {...coordinates(), fire_districts: [...selected.fire_districts], local_governments: [...selected.local_governments]};
+    const distances = byId("incident-radii").value.split(",").map(value => Number(value.trim()));
+    if (distances.length > 8 || new Set(distances).size !== distances.length ||
+        distances.some(value => !Number.isFinite(value) || value < 0.1 || value > 500)) {
+      throw new Error("Enter 1 to 8 distinct distances between 0.1 and 500 km.");
+    }
+    const payload = {...coordinates(), radii_km: distances, fire_districts: [...selected.fire_districts], local_governments: [...selected.local_governments]};
     byId("form-fields").disabled = true;
     await api("api/settings", {method: "POST", headers: {"Content-Type": "application/json", "X-CSRF-Token": csrf}, body: JSON.stringify(payload)});
     dirty = false; status("Saved. Monitoring will use these settings on its next cycle; no restart needed.");
@@ -81,6 +87,7 @@ async function load() {
     const [settings, areas] = await Promise.all([api("api/settings"), api("api/areas")]);
     catalog = areas; csrf = settings.csrf;
     byId("coordinates").value = settings.latitude === null ? "" : `${settings.latitude}, ${settings.longitude}`;
+    byId("incident-radii").value = settings.radii_km.join(", ");
     for (const [kind, prefix] of [["fire_districts", "district"], ["local_governments", "government"]]) {
       selected[kind] = new Set(settings[kind]); render(kind, prefix);
     }

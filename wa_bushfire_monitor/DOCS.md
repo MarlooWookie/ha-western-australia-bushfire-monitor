@@ -49,7 +49,8 @@ This uses the [official service discovery API](https://contributors.home-assista
 | `latitude`, `longitude` | Optional manual WGS84 coordinates. Prefer the setup-page importer. Without both coordinates, location-based entities stay unavailable. |
 | `location_name` | MQTT device display name; default `Western Australia Bushfire Monitor`. |
 | `instance_id` | Stable lowercase identifier, default `wa_bushfire`. Unique on your MQTT broker. Keep it unchanged after installation. |
-| `radii_km` | 1–8 distinct thresholds, 0.1–500 km; default `[5, 10, 20]`. |
+| `radii_km` | In **Open Web UI → Monitoring settings**, enter one distance or a comma-separated list. This saved value takes priority over Configuration. In Configuration YAML use a list, such as `[20]`. The default is `[5, 10, 20]`. |
+| `bom_district_fbi` | Optional numeric district forecasts from the Bureau of Meteorology. Enable for personal or internal organisational use under the [BOM FTP terms](https://www.bom.gov.au/catalogue/anon-ftp.shtml). Save and restart. |
 | `incident_types` | Default `Bushfire`, `Fire`, `Report of Smoke`. May also include `Burn Off`, `Structure Fire`, `Vehicle Fire`. |
 | `fire_districts` | List of districts. Prefer searchable selection in Open Web UI. |
 | `local_governments` | List of full council names. Prefer searchable selection in Open Web UI. Punctuation differences such as hyphens/slashes are normalized for matching. |

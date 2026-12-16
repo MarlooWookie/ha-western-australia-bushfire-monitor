@@ -20,6 +20,9 @@ configuration:
   dashboard_cards:
     name: Install bundled dashboard cards
     description: Automatically install and update the six dashboard cards in Home Assistant. Uses the Home Assistant configuration-folder mount and resource API. Reload your browser after installation. Turning this off leaves existing cards in place. Save and restart after changing this option.
+  bom_district_fbi:
+    name: Bureau of Meteorology Fire Behaviour Index (FBI)
+    description: Adds the numeric fire danger forecast for your selected districts when it matches Emergency WA. Turn this on only for personal or internal organisational use under BOM's public feed terms. Save and restart after changing this option.
   location_name:
     name: Location name
     description: Display name for this monitoring location in Home Assistant.
@@ -37,7 +40,7 @@ configuration:
       location instead.
   radii_km:
     name: Incident distance thresholds (km)
-    description: One to eight distinct radii between 0.1 and 500 km.
+    description: Use Open Web UI and open Monitoring settings to enter distances such as 5, 10, 20. In this Configuration tab the value must be a YAML list such as [20], even for a single distance.
   fire_district:
     name: Legacy single district
     description: Exact official district name. Blank leaves rating entities unavailable.

@@ -10,7 +10,8 @@ import urllib.request
 from .collector import NoRedirect
 from .config import Config
 
-SITE_FIELDS = {"latitude", "longitude", "fire_districts", "local_governments"}
+AREA_FIELDS = {"latitude", "longitude", "fire_districts", "local_governments"}
+SITE_FIELDS = AREA_FIELDS | {"radii_km"}
 
 
 def site_values(config):
@@ -19,6 +20,7 @@ def site_values(config):
         "longitude": config.longitude,
         "fire_districts": list(config.districts),
         "local_governments": list(config.governments),
+        "radii_km": list(config.radii_km),
     }
 
 
@@ -46,18 +48,20 @@ class Settings:
             return self.config
 
     def save(self, data):
-        if not isinstance(data, dict) or set(data) != SITE_FIELDS:
+        if not isinstance(data, dict) or not AREA_FIELDS <= data.keys() <= SITE_FIELDS:
             raise ValueError("Submit location and both area lists")
         for key in ("fire_districts", "local_governments"):
             if isinstance(data[key], list):
                 data[key] = [s.strip() if isinstance(s, str) else s for s in data[key]]
         with self.lock:
+            if "radii_km" not in data and tuple(self.base.get("radii_km", (5, 10, 20))) != self.config.radii_km:
+                data["radii_km"] = list(self.config.radii_km)
             config = self._resolve(data)
             temporary = self.site_path.with_suffix(".tmp")
             # Mode is explicit: tests and auxiliary entry points need not set umask.
             fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
             with os.fdopen(fd, "w") as stream:
-                json.dump({k: asdict(config)[k] for k in SITE_FIELDS}, stream, allow_nan=False)
+                json.dump({k: asdict(config)[k] for k in data}, stream, allow_nan=False)
                 stream.flush()
                 os.fsync(stream.fileno())
             temporary.replace(self.site_path)

@@ -35,6 +35,15 @@ def test_legacy_migration_and_explicit_clear(settings):
     assert settings.site_path.stat().st_mode & 0o777 == 0o600
 
 
+def test_incident_distances_persist_and_reject_invalid_values(settings):
+    data = site_values(settings.current())
+    assert settings.save(data | {"radii_km": [20]})["radii_km"] == [20]
+    assert Settings(settings.options_path, settings.site_path).current().radii_km == (20,)
+    with pytest.raises(ValueError):
+        settings.save(data | {"radii_km": [0]})
+    assert settings.current().radii_km == (20,)
+
+
 def test_invalid_save_keeps_previous_config(settings):
     before = settings.current()
     with pytest.raises(ValueError):

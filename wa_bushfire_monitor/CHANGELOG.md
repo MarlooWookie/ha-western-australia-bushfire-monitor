@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.6 — 2026-12-16
+
+- Explain the optional BOM Fire Behaviour Index feed in Home Assistant Configuration.
+- Add an incident distance field in Open Web UI that accepts one number or a comma-separated list.
+
 ## 0.5.5 — 2026-12-16
 
 - Add optional numeric district FBI from Bureau of Meteorology product IDW15100. Enable `bom_district_fbi` in Configuration for personal or internal organisational use under the [BOM FTP terms](https://www.bom.gov.au/catalogue/anon-ftp.shtml).
